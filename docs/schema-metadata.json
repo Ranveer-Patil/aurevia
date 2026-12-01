@@ -1,0 +1,6424 @@
+{
+  "tables": [
+    {
+      "name": "accommodation_package",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "room_type_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "nights",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "accommodation_package_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "accommodation_package_hotel_id_name_key",
+          "type": "u",
+          "definition": "UNIQUE (hotel_id, name)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "accommodation_package_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "accommodation_package_nights_check",
+          "type": "c",
+          "definition": "CHECK ((nights > 0))",
+          "parent": null,
+          "columns": [
+            "nights"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "accommodation_package_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "accommodation_package_price_check",
+          "type": "c",
+          "definition": "CHECK ((price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "accommodation_package_room_type_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (room_type_id, hotel_id) REFERENCES hotel.room_type(id, hotel_id)",
+          "parent": "room_type",
+          "columns": [
+            "room_type_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "price_finite",
+          "type": "c",
+          "definition": "CHECK ((price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "app_session",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "clock_timestamp()"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "app_session_check",
+          "type": "c",
+          "definition": "CHECK ((expires_at > created_at))",
+          "parent": null,
+          "columns": [
+            "expires_at",
+            "created_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "app_session_check1",
+          "type": "c",
+          "definition": "CHECK (((revoked_at IS NULL) OR (revoked_at >= created_at)))",
+          "parent": null,
+          "columns": [
+            "revoked_at",
+            "created_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "app_session_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "app_session_token_hash_check",
+          "type": "c",
+          "definition": "CHECK ((token_hash ~ '^[a-f0-9]{64}$'::text))",
+          "parent": null,
+          "columns": [
+            "token_hash"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "app_session_token_hash_key",
+          "type": "u",
+          "definition": "UNIQUE (token_hash)",
+          "parent": null,
+          "columns": [
+            "token_hash"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "app_session_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES hotel.app_user(id)",
+          "parent": "app_user",
+          "columns": [
+            "user_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "app_user",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "staff_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "username",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "app_user_password_hash_check",
+          "type": "c",
+          "definition": "CHECK ((length(password_hash) >= 40))",
+          "parent": null,
+          "columns": [
+            "password_hash"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "app_user_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "app_user_staff_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (staff_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "staff_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "app_user_staff_id_key",
+          "type": "u",
+          "definition": "UNIQUE (staff_id)",
+          "parent": null,
+          "columns": [
+            "staff_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "app_user_username_key",
+          "type": "u",
+          "definition": "UNIQUE (username)",
+          "parent": null,
+          "columns": [
+            "username"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "audit_log",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "actor_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "entity_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "details",
+          "type": "jsonb",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "audit_log_actor_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "actor_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "audit_log_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "audit_log_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "booking",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "folio_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'confirmed'::text"
+        },
+        {
+          "name": "tax_rate",
+          "type": "numeric(7,6)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "cancellation_rate",
+          "type": "numeric(7,6)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "booking_cancellation_rate_check",
+          "type": "c",
+          "definition": "CHECK (((cancellation_rate >= (0)::numeric) AND (cancellation_rate <= (1)::numeric)))",
+          "parent": null,
+          "columns": [
+            "cancellation_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "booking_complete_shape",
+          "type": "t",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+          "parent": null,
+          "columns": null,
+          "child_unique": false
+        },
+        {
+          "name": "booking_created_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (created_by) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "created_by"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "booking_customer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (customer_id) REFERENCES hotel.customer(id)",
+          "parent": "customer",
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "booking_folio_id_hotel_id_customer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (folio_id, hotel_id, customer_id) REFERENCES hotel.folio(id, hotel_id, customer_id)",
+          "parent": "folio",
+          "columns": [
+            "folio_id",
+            "hotel_id",
+            "customer_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "booking_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "booking_id_hotel_id_folio_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id, folio_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id",
+            "folio_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "booking_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "booking_id_kind_key",
+          "type": "u",
+          "definition": "UNIQUE (id, kind)",
+          "parent": null,
+          "columns": [
+            "id",
+            "kind"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "booking_kind_check",
+          "type": "c",
+          "definition": "CHECK ((kind = ANY (ARRAY['stay'::text, 'event'::text])))",
+          "parent": null,
+          "columns": [
+            "kind"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "booking_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "booking_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['confirmed'::text, 'checked_in'::text, 'completed'::text, 'cancelled'::text])))",
+          "parent": null,
+          "columns": [
+            "status"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "booking_tax_rate_check",
+          "type": "c",
+          "definition": "CHECK (((tax_rate >= (0)::numeric) AND (tax_rate <= (1)::numeric)))",
+          "parent": null,
+          "columns": [
+            "tax_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "cancellation_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((cancellation_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "cancellation_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "tax_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((tax_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "tax_rate"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "cancellation",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "fee",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "actor_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "cancellation_actor_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "actor_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "cancellation_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES hotel.booking(id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "cancellation_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (booking_id)",
+          "parent": null,
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "cancellation_fee_check",
+          "type": "c",
+          "definition": "CHECK ((fee >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "fee"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "cancellation_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "cancellation_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "cancellation_reason_check",
+          "type": "c",
+          "definition": "CHECK ((btrim(reason) <> ''::text))",
+          "parent": null,
+          "columns": [
+            "reason"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "fee_finite",
+          "type": "c",
+          "definition": "CHECK ((fee <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "fee"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "catering_package",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "price_per_plate",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "catering_package_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "catering_package_hotel_id_name_key",
+          "type": "u",
+          "definition": "UNIQUE (hotel_id, name)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "catering_package_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "catering_package_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "catering_package_price_per_plate_check",
+          "type": "c",
+          "definition": "CHECK ((price_per_plate >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "price_per_plate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "price_per_plate_finite",
+          "type": "c",
+          "definition": "CHECK ((price_per_plate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "price_per_plate"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "charge",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "folio_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "numeric(14,4)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "tax_rate",
+          "type": "numeric(7,6)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "sign",
+          "type": "smallint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "1"
+        },
+        {
+          "name": "net_amount",
+          "type": "numeric(16,2)",
+          "required": false,
+          "identity": "",
+          "generated": "s",
+          "default": "((sign)::numeric * round((quantity * unit_price), 2))"
+        },
+        {
+          "name": "tax_amount",
+          "type": "numeric(16,2)",
+          "required": false,
+          "identity": "",
+          "generated": "s",
+          "default": "((sign)::numeric * round((round((quantity * unit_price), 2) * tax_rate), 2))"
+        },
+        {
+          "name": "allocation_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "event_allocation_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "package_booking_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "service_usage_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "event_catering_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "order_item_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "upgrade_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "cancellation_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "reversal_of",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "charge_allocation_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (allocation_id, booking_id) REFERENCES hotel.room_allocation(id, booking_id)",
+          "parent": "room_allocation",
+          "columns": [
+            "allocation_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_booking_id_hotel_id_folio_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, hotel_id, folio_id) REFERENCES hotel.booking(id, hotel_id, folio_id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "hotel_id",
+            "folio_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_cancellation_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (cancellation_id, booking_id) REFERENCES hotel.cancellation(id, booking_id)",
+          "parent": "cancellation",
+          "columns": [
+            "cancellation_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_check",
+          "type": "c",
+          "definition": "CHECK ((num_nonnulls(allocation_id, event_allocation_id, package_booking_id, service_usage_id, event_catering_id, order_item_id, upgrade_id, cancellation_id, reversal_of) = 1))",
+          "parent": null,
+          "columns": [
+            "allocation_id",
+            "event_allocation_id",
+            "package_booking_id",
+            "service_usage_id",
+            "event_catering_id",
+            "order_item_id",
+            "upgrade_id",
+            "cancellation_id",
+            "reversal_of"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "charge_check1",
+          "type": "c",
+          "definition": "CHECK ((((kind = 'room'::text) AND (allocation_id IS NOT NULL)) OR ((kind = 'event'::text) AND (event_allocation_id IS NOT NULL)) OR ((kind = 'package'::text) AND (package_booking_id IS NOT NULL)) OR ((kind = 'service'::text) AND (service_usage_id IS NOT NULL)) OR ((kind = 'catering'::text) AND (event_catering_id IS NOT NULL)) OR ((kind = 'product'::text) AND (order_item_id IS NOT NULL)) OR ((kind = 'upgrade'::text) AND (upgrade_id IS NOT NULL)) OR ((kind = 'cancellation'::text) AND (cancellation_id IS NOT NULL)) OR ((kind = 'reversal'::text) AND (reversal_of IS NOT NULL))))",
+          "parent": null,
+          "columns": [
+            "kind",
+            "allocation_id",
+            "event_allocation_id",
+            "package_booking_id",
+            "service_usage_id",
+            "event_catering_id",
+            "order_item_id",
+            "upgrade_id",
+            "cancellation_id",
+            "reversal_of"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "charge_check2",
+          "type": "c",
+          "definition": "CHECK ((((kind = 'reversal'::text) AND (sign = '-1'::integer)) OR ((kind <> 'reversal'::text) AND (sign = 1))))",
+          "parent": null,
+          "columns": [
+            "kind",
+            "sign"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_event_allocation_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (event_allocation_id, booking_id) REFERENCES hotel.event_allocation(id, booking_id)",
+          "parent": "event_allocation",
+          "columns": [
+            "event_allocation_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_event_catering_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (event_catering_id, booking_id) REFERENCES hotel.event_catering(id, booking_id)",
+          "parent": "event_catering",
+          "columns": [
+            "event_catering_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_kind_check",
+          "type": "c",
+          "definition": "CHECK ((kind = ANY (ARRAY['room'::text, 'event'::text, 'package'::text, 'service'::text, 'catering'::text, 'product'::text, 'upgrade'::text, 'cancellation'::text, 'reversal'::text])))",
+          "parent": null,
+          "columns": [
+            "kind"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_order_item_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_item_id, booking_id) REFERENCES hotel.order_item(id, booking_id)",
+          "parent": "order_item",
+          "columns": [
+            "order_item_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_package_booking_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (package_booking_id, booking_id) REFERENCES hotel.package_booking(id, booking_id)",
+          "parent": "package_booking",
+          "columns": [
+            "package_booking_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "charge_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity > (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_reversal_of_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (reversal_of) REFERENCES hotel.charge(id)",
+          "parent": "charge",
+          "columns": [
+            "reversal_of"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "charge_reversal_of_key",
+          "type": "u",
+          "definition": "UNIQUE (reversal_of)",
+          "parent": null,
+          "columns": [
+            "reversal_of"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "charge_service_usage_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (service_usage_id, booking_id) REFERENCES hotel.service_usage(id, booking_id)",
+          "parent": "service_usage",
+          "columns": [
+            "service_usage_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_sign_check",
+          "type": "c",
+          "definition": "CHECK ((sign = ANY (ARRAY['-1'::integer, 1])))",
+          "parent": null,
+          "columns": [
+            "sign"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_tax_rate_check",
+          "type": "c",
+          "definition": "CHECK (((tax_rate >= (0)::numeric) AND (tax_rate <= (1)::numeric)))",
+          "parent": null,
+          "columns": [
+            "tax_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_unit_price_check",
+          "type": "c",
+          "definition": "CHECK ((unit_price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "charge_upgrade_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (upgrade_id, booking_id) REFERENCES hotel.room_upgrade(id, booking_id)",
+          "parent": "room_upgrade",
+          "columns": [
+            "upgrade_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "net_amount_finite",
+          "type": "c",
+          "definition": "CHECK ((net_amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "net_amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "quantity_finite",
+          "type": "c",
+          "definition": "CHECK ((quantity <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "tax_amount_finite",
+          "type": "c",
+          "definition": "CHECK ((tax_amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "tax_amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "tax_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((tax_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "tax_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "unit_price_finite",
+          "type": "c",
+          "definition": "CHECK ((unit_price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "corporate_access",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "managing_hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "representative_email",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "verified_by",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "verification_reference",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "clock_timestamp()"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "corporate_access_customer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (customer_id) REFERENCES hotel.customer(id)",
+          "parent": "customer",
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "corporate_access_managing_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (managing_hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "managing_hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_access_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (customer_id)",
+          "parent": null,
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "corporate_access_representative_email_check",
+          "type": "c",
+          "definition": "CHECK ((representative_email = lower(btrim(representative_email))))",
+          "parent": null,
+          "columns": [
+            "representative_email"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "corporate_access_representative_email_key",
+          "type": "u",
+          "definition": "UNIQUE (representative_email)",
+          "parent": null,
+          "columns": [
+            "representative_email"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "corporate_access_verification_reference_check",
+          "type": "c",
+          "definition": "CHECK (((length(btrim(verification_reference)) >= 5) AND (length(btrim(verification_reference)) <= 1000)))",
+          "parent": null,
+          "columns": [
+            "verification_reference"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_access_verified_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (verified_by) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "verified_by"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "corporate_access_event",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "staff_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "clock_timestamp()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "corporate_access_event_action_check",
+          "type": "c",
+          "definition": "CHECK ((action = ANY (ARRAY['verified'::text, 'invited'::text, 'activated'::text, 'suspended'::text, 'resumed'::text])))",
+          "parent": null,
+          "columns": [
+            "action"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_access_event_check",
+          "type": "c",
+          "definition": "CHECK ((((action = 'activated'::text) AND (user_id IS NOT NULL) AND (staff_id IS NULL)) OR ((action <> 'activated'::text) AND (staff_id IS NOT NULL) AND (user_id IS NULL))))",
+          "parent": null,
+          "columns": [
+            "action",
+            "user_id",
+            "staff_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_access_event_customer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (customer_id) REFERENCES hotel.corporate_access(customer_id)",
+          "parent": "corporate_access",
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_access_event_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "corporate_access_event_staff_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (staff_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "staff_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_access_event_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES hotel.customer_user(id)",
+          "parent": "customer_user",
+          "columns": [
+            "user_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "corporate_invitation",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "issued_by",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "clock_timestamp()"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "accepted_at",
+          "type": "timestamp with time zone",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "corporate_invitation_check",
+          "type": "c",
+          "definition": "CHECK ((expires_at > created_at))",
+          "parent": null,
+          "columns": [
+            "expires_at",
+            "created_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_invitation_check1",
+          "type": "c",
+          "definition": "CHECK (((revoked_at IS NULL) OR (revoked_at >= created_at)))",
+          "parent": null,
+          "columns": [
+            "revoked_at",
+            "created_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_invitation_check2",
+          "type": "c",
+          "definition": "CHECK (((accepted_at IS NULL) OR (accepted_at >= created_at)))",
+          "parent": null,
+          "columns": [
+            "accepted_at",
+            "created_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_invitation_check3",
+          "type": "c",
+          "definition": "CHECK ((NOT ((revoked_at IS NOT NULL) AND (accepted_at IS NOT NULL))))",
+          "parent": null,
+          "columns": [
+            "revoked_at",
+            "accepted_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_invitation_customer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (customer_id) REFERENCES hotel.corporate_access(customer_id)",
+          "parent": "corporate_access",
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_invitation_issued_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (issued_by) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "issued_by"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "corporate_invitation_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "corporate_invitation_token_hash_check",
+          "type": "c",
+          "definition": "CHECK ((token_hash ~ '^[a-f0-9]{64}$'::text))",
+          "parent": null,
+          "columns": [
+            "token_hash"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "corporate_invitation_token_hash_key",
+          "type": "u",
+          "definition": "UNIQUE (token_hash)",
+          "parent": null,
+          "columns": [
+            "token_hash"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "customer",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "customer_type",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "company_name",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "tax_identifier",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "customer_check",
+          "type": "c",
+          "definition": "CHECK ((((customer_type = 'individual'::text) AND (company_name IS NULL) AND (tax_identifier IS NULL)) OR ((customer_type = 'corporate'::text) AND (company_name IS NOT NULL) AND (btrim(company_name) <> ''::text))))",
+          "parent": null,
+          "columns": [
+            "customer_type",
+            "company_name",
+            "tax_identifier"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_customer_type_check",
+          "type": "c",
+          "definition": "CHECK ((customer_type = ANY (ARRAY['individual'::text, 'corporate'::text])))",
+          "parent": null,
+          "columns": [
+            "customer_type"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_display_name_check",
+          "type": "c",
+          "definition": "CHECK ((btrim(display_name) <> ''::text))",
+          "parent": null,
+          "columns": [
+            "display_name"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "customer_activity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "clock_timestamp()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "customer_activity_action_check",
+          "type": "c",
+          "definition": "CHECK ((action = ANY (ARRAY['book'::text, 'cancel'::text])))",
+          "parent": null,
+          "columns": [
+            "action"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_activity_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES hotel.booking(id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_activity_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_activity_user_id_booking_id_action_key",
+          "type": "u",
+          "definition": "UNIQUE (user_id, booking_id, action)",
+          "parent": null,
+          "columns": [
+            "user_id",
+            "booking_id",
+            "action"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_activity_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES hotel.customer_user(id)",
+          "parent": "customer_user",
+          "columns": [
+            "user_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "customer_session",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "clock_timestamp()"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "customer_session_check",
+          "type": "c",
+          "definition": "CHECK ((expires_at > created_at))",
+          "parent": null,
+          "columns": [
+            "expires_at",
+            "created_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_session_check1",
+          "type": "c",
+          "definition": "CHECK (((revoked_at IS NULL) OR (revoked_at >= created_at)))",
+          "parent": null,
+          "columns": [
+            "revoked_at",
+            "created_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_session_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_session_token_hash_check",
+          "type": "c",
+          "definition": "CHECK ((token_hash ~ '^[a-f0-9]{64}$'::text))",
+          "parent": null,
+          "columns": [
+            "token_hash"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_session_token_hash_key",
+          "type": "u",
+          "definition": "UNIQUE (token_hash)",
+          "parent": null,
+          "columns": [
+            "token_hash"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_session_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES hotel.customer_user(id)",
+          "parent": "customer_user",
+          "columns": [
+            "user_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "customer_user",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "clock_timestamp()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "customer_user_customer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (customer_id) REFERENCES hotel.customer(id)",
+          "parent": "customer",
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_user_customer_id_key",
+          "type": "u",
+          "definition": "UNIQUE (customer_id)",
+          "parent": null,
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_user_email_check",
+          "type": "c",
+          "definition": "CHECK ((email = lower(btrim(email))))",
+          "parent": null,
+          "columns": [
+            "email"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_user_email_key",
+          "type": "u",
+          "definition": "UNIQUE (email)",
+          "parent": null,
+          "columns": [
+            "email"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "customer_user_password_hash_check",
+          "type": "c",
+          "definition": "CHECK ((length(password_hash) >= 40))",
+          "parent": null,
+          "columns": [
+            "password_hash"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "customer_user_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "department",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "department_name_key",
+          "type": "u",
+          "definition": "UNIQUE (name)",
+          "parent": null,
+          "columns": [
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "department_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "event_allocation",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "event_space_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "ends_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'active'::text"
+        },
+        {
+          "name": "hourly_rate",
+          "type": "numeric(14,2)",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "during",
+          "type": "tstzrange",
+          "required": false,
+          "identity": "",
+          "generated": "s",
+          "default": "tstzrange(starts_at, ends_at, '[)'::text)"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "event_allocation_booking_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, hotel_id) REFERENCES hotel.booking(id, hotel_id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_allocation_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (booking_id)",
+          "parent": null,
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_allocation_check",
+          "type": "c",
+          "definition": "CHECK (((ends_at > starts_at) AND isfinite(starts_at) AND isfinite(ends_at)))",
+          "parent": null,
+          "columns": [
+            "ends_at",
+            "starts_at"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_allocation_check1",
+          "type": "c",
+          "definition": "CHECK ((((purpose = 'event'::text) AND (booking_id IS NOT NULL) AND (hourly_rate IS NOT NULL) AND (hourly_rate >= (0)::numeric)) OR ((purpose = 'maintenance'::text) AND (booking_id IS NULL) AND (hourly_rate IS NULL))))",
+          "parent": null,
+          "columns": [
+            "purpose",
+            "booking_id",
+            "hourly_rate"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_allocation_event_space_id_during_excl",
+          "type": "x",
+          "definition": "EXCLUDE USING gist (event_space_id WITH =, during WITH &&) WHERE ((state = 'active'::text))",
+          "parent": null,
+          "columns": [
+            "event_space_id",
+            "during"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_allocation_event_space_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (event_space_id, hotel_id) REFERENCES hotel.event_space(id, hotel_id)",
+          "parent": "event_space",
+          "columns": [
+            "event_space_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_allocation_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_allocation_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_allocation_purpose_check",
+          "type": "c",
+          "definition": "CHECK ((purpose = ANY (ARRAY['event'::text, 'maintenance'::text])))",
+          "parent": null,
+          "columns": [
+            "purpose"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_allocation_state_check",
+          "type": "c",
+          "definition": "CHECK ((state = ANY (ARRAY['active'::text, 'released'::text])))",
+          "parent": null,
+          "columns": [
+            "state"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "hourly_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((hourly_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "hourly_rate"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "event_catering",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "catering_package_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "plates",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "serving_time",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "event_catering_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES hotel.event_reservation(booking_id)",
+          "parent": "event_reservation",
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_catering_booking_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, hotel_id) REFERENCES hotel.booking(id, hotel_id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_catering_catering_package_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (catering_package_id, hotel_id) REFERENCES hotel.catering_package(id, hotel_id)",
+          "parent": "catering_package",
+          "columns": [
+            "catering_package_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_catering_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_catering_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_catering_plates_check",
+          "type": "c",
+          "definition": "CHECK ((plates > 0))",
+          "parent": null,
+          "columns": [
+            "plates"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_catering_unit_price_check",
+          "type": "c",
+          "definition": "CHECK ((unit_price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "unit_price_finite",
+          "type": "c",
+          "definition": "CHECK ((unit_price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "event_reservation",
+      "columns": [
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'event'::text"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "attendees",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "event_reservation_attendees_check",
+          "type": "c",
+          "definition": "CHECK ((attendees > 0))",
+          "parent": null,
+          "columns": [
+            "attendees"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_reservation_booking_id_kind_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, kind) REFERENCES hotel.booking(id, kind)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "kind"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_reservation_kind_check",
+          "type": "c",
+          "definition": "CHECK ((kind = 'event'::text))",
+          "parent": null,
+          "columns": [
+            "kind"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_reservation_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (booking_id)",
+          "parent": null,
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "event_space",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hourly_rate",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "event_space_capacity_check",
+          "type": "c",
+          "definition": "CHECK ((capacity > 0))",
+          "parent": null,
+          "columns": [
+            "capacity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_space_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_space_hotel_id_name_key",
+          "type": "u",
+          "definition": "UNIQUE (hotel_id, name)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_space_hourly_rate_check",
+          "type": "c",
+          "definition": "CHECK ((hourly_rate >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "hourly_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "event_space_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "event_space_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "hourly_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((hourly_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "hourly_rate"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "facility",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "facility_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "facility_hotel_id_name_key",
+          "type": "u",
+          "definition": "UNIQUE (hotel_id, name)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "facility_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "folio",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "currency",
+          "type": "character(3)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'open'::text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "folio_currency_check",
+          "type": "c",
+          "definition": "CHECK ((currency ~ '^[A-Z]{3}$'::text))",
+          "parent": null,
+          "columns": [
+            "currency"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "folio_customer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (customer_id) REFERENCES hotel.customer(id)",
+          "parent": "customer",
+          "columns": [
+            "customer_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "folio_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "folio_id_hotel_id_customer_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id, customer_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id",
+            "customer_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "folio_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "folio_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "folio_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['open'::text, 'invoiced'::text, 'closed'::text])))",
+          "parent": null,
+          "columns": [
+            "status"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "guest",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "guest_full_name_check",
+          "type": "c",
+          "definition": "CHECK ((btrim(full_name) <> ''::text))",
+          "parent": null,
+          "columns": [
+            "full_name"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "guest_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "hotel",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "country",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "postal_code",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "timezone",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'Asia/Kolkata'::text"
+        },
+        {
+          "name": "currency",
+          "type": "character(3)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'INR'::bpchar"
+        },
+        {
+          "name": "tax_rate",
+          "type": "numeric(7,6)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "0"
+        },
+        {
+          "name": "cancellation_rate",
+          "type": "numeric(7,6)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "0.1"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "cancellation_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((cancellation_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "cancellation_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "hotel_cancellation_rate_check",
+          "type": "c",
+          "definition": "CHECK (((cancellation_rate >= (0)::numeric) AND (cancellation_rate <= (1)::numeric)))",
+          "parent": null,
+          "columns": [
+            "cancellation_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "hotel_currency_check",
+          "type": "c",
+          "definition": "CHECK ((currency ~ '^[A-Z]{3}$'::text))",
+          "parent": null,
+          "columns": [
+            "currency"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "hotel_name_check",
+          "type": "c",
+          "definition": "CHECK ((btrim(name) <> ''::text))",
+          "parent": null,
+          "columns": [
+            "name"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "hotel_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "hotel_tax_rate_check",
+          "type": "c",
+          "definition": "CHECK (((tax_rate >= (0)::numeric) AND (tax_rate <= (1)::numeric)))",
+          "parent": null,
+          "columns": [
+            "tax_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "tax_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((tax_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "tax_rate"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "inventory",
+      "columns": [
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "0"
+        },
+        {
+          "name": "reorder_level",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "0"
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "inventory_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "inventory_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (hotel_id, product_id)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "product_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "inventory_product_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (product_id) REFERENCES hotel.product(id)",
+          "parent": "product",
+          "columns": [
+            "product_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "inventory_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity >= 0))",
+          "parent": null,
+          "columns": [
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "inventory_reorder_level_check",
+          "type": "c",
+          "definition": "CHECK ((reorder_level >= 0))",
+          "parent": null,
+          "columns": [
+            "reorder_level"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "inventory_unit_price_check",
+          "type": "c",
+          "definition": "CHECK ((unit_price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "unit_price_finite",
+          "type": "c",
+          "definition": "CHECK ((unit_price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "invoice",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "folio_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "company_name",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "tax_identifier",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_address",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "currency",
+          "type": "character(3)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "net_amount",
+          "type": "numeric(16,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "tax_amount",
+          "type": "numeric(16,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "total_amount",
+          "type": "numeric(16,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "invoice_check",
+          "type": "c",
+          "definition": "CHECK ((total_amount = (net_amount + tax_amount)))",
+          "parent": null,
+          "columns": [
+            "total_amount",
+            "net_amount",
+            "tax_amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "invoice_folio_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (folio_id) REFERENCES hotel.folio(id)",
+          "parent": "folio",
+          "columns": [
+            "folio_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "invoice_folio_id_key",
+          "type": "u",
+          "definition": "UNIQUE (folio_id)",
+          "parent": null,
+          "columns": [
+            "folio_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "invoice_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "net_amount_finite",
+          "type": "c",
+          "definition": "CHECK ((net_amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "net_amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "tax_amount_finite",
+          "type": "c",
+          "definition": "CHECK ((tax_amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "tax_amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "total_amount_finite",
+          "type": "c",
+          "definition": "CHECK ((total_amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "total_amount"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "order_item",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "order_item_hotel_id_product_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id, product_id) REFERENCES hotel.inventory(hotel_id, product_id)",
+          "parent": "inventory",
+          "columns": [
+            "hotel_id",
+            "product_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "order_item_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "order_item_order_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id, booking_id) REFERENCES hotel.product_order(id, booking_id)",
+          "parent": "product_order",
+          "columns": [
+            "order_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "order_item_order_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_id, hotel_id) REFERENCES hotel.product_order(id, hotel_id)",
+          "parent": "product_order",
+          "columns": [
+            "order_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "order_item_order_id_product_id_key",
+          "type": "u",
+          "definition": "UNIQUE (order_id, product_id)",
+          "parent": null,
+          "columns": [
+            "order_id",
+            "product_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "order_item_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "order_item_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity > 0))",
+          "parent": null,
+          "columns": [
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "order_item_unit_price_check",
+          "type": "c",
+          "definition": "CHECK ((unit_price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "unit_price_finite",
+          "type": "c",
+          "definition": "CHECK ((unit_price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "package_booking",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "package_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name_snapshot",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "nights",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "package_booking_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES hotel.reservation(booking_id)",
+          "parent": "reservation",
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "package_booking_booking_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, hotel_id) REFERENCES hotel.booking(id, hotel_id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "package_booking_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (booking_id)",
+          "parent": null,
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "package_booking_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "package_booking_nights_check",
+          "type": "c",
+          "definition": "CHECK ((nights > 0))",
+          "parent": null,
+          "columns": [
+            "nights"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "package_booking_package_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (package_id, hotel_id) REFERENCES hotel.accommodation_package(id, hotel_id)",
+          "parent": "accommodation_package",
+          "columns": [
+            "package_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "package_booking_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "package_booking_price_check",
+          "type": "c",
+          "definition": "CHECK ((price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "price_finite",
+          "type": "c",
+          "definition": "CHECK ((price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "package_entitlement",
+      "columns": [
+        {
+          "name": "package_booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "service_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "package_entitlement_package_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (package_booking_id) REFERENCES hotel.package_booking(id)",
+          "parent": "package_booking",
+          "columns": [
+            "package_booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "package_entitlement_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (package_booking_id, service_id)",
+          "parent": null,
+          "columns": [
+            "package_booking_id",
+            "service_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "package_entitlement_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity > 0))",
+          "parent": null,
+          "columns": [
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "package_entitlement_service_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (service_id) REFERENCES hotel.service(id)",
+          "parent": "service",
+          "columns": [
+            "service_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "package_service",
+      "columns": [
+        {
+          "name": "package_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "service_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "package_service_package_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (package_id, hotel_id) REFERENCES hotel.accommodation_package(id, hotel_id)",
+          "parent": "accommodation_package",
+          "columns": [
+            "package_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "package_service_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (package_id, service_id)",
+          "parent": null,
+          "columns": [
+            "package_id",
+            "service_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "package_service_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity > 0))",
+          "parent": null,
+          "columns": [
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "package_service_service_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (service_id, hotel_id) REFERENCES hotel.service(id, hotel_id)",
+          "parent": "service",
+          "columns": [
+            "service_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "payment",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "folio_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "external_reference",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "actor_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "paid_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "amount_finite",
+          "type": "c",
+          "definition": "CHECK ((amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "payment_actor_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "actor_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "payment_amount_check",
+          "type": "c",
+          "definition": "CHECK ((amount > (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "payment_check",
+          "type": "c",
+          "definition": "CHECK (((method = 'cash'::text) OR ((external_reference IS NOT NULL) AND (btrim(external_reference) <> ''::text))))",
+          "parent": null,
+          "columns": [
+            "method",
+            "external_reference"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "payment_external_reference_key",
+          "type": "u",
+          "definition": "UNIQUE (external_reference)",
+          "parent": null,
+          "columns": [
+            "external_reference"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "payment_folio_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (folio_id) REFERENCES hotel.folio(id)",
+          "parent": "folio",
+          "columns": [
+            "folio_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "payment_method_check",
+          "type": "c",
+          "definition": "CHECK ((method = ANY (ARRAY['cash'::text, 'card'::text, 'bank'::text])))",
+          "parent": null,
+          "columns": [
+            "method"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "payment_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "portal_service",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        },
+        {
+          "name": "staff_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "portal_service_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (singleton)",
+          "parent": null,
+          "columns": [
+            "singleton"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "portal_service_singleton_check",
+          "type": "c",
+          "definition": "CHECK (singleton)",
+          "parent": null,
+          "columns": [
+            "singleton"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "portal_service_staff_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (staff_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "staff_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "portal_service_staff_id_key",
+          "type": "u",
+          "definition": "UNIQUE (staff_id)",
+          "parent": null,
+          "columns": [
+            "staff_id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "product",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "product_name_key",
+          "type": "u",
+          "definition": "UNIQUE (name)",
+          "parent": null,
+          "columns": [
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "product_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "product_order",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'fulfilled'::text"
+        },
+        {
+          "name": "ordered_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "product_order_booking_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, hotel_id) REFERENCES hotel.booking(id, hotel_id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "product_order_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "product_order_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "product_order_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "product_order_status_check",
+          "type": "c",
+          "definition": "CHECK ((status = ANY (ARRAY['fulfilled'::text, 'returned'::text])))",
+          "parent": null,
+          "columns": [
+            "status"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "refund",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "payment_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "actor_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "refunded_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "amount_finite",
+          "type": "c",
+          "definition": "CHECK ((amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "refund_actor_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "actor_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "refund_amount_check",
+          "type": "c",
+          "definition": "CHECK ((amount > (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "refund_payment_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (payment_id) REFERENCES hotel.payment(id)",
+          "parent": "payment",
+          "columns": [
+            "payment_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "refund_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "refund_reason_check",
+          "type": "c",
+          "definition": "CHECK ((btrim(reason) <> ''::text))",
+          "parent": null,
+          "columns": [
+            "reason"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "request_log",
+      "columns": [
+        {
+          "name": "request_key",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "result_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "request_log_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (request_key)",
+          "parent": null,
+          "columns": [
+            "request_key"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "request_log_request_key_check",
+          "type": "c",
+          "definition": "CHECK (((length(request_key) >= 8) AND (length(request_key) <= 200)))",
+          "parent": null,
+          "columns": [
+            "request_key"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "reservation",
+      "columns": [
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'stay'::text"
+        },
+        {
+          "name": "check_in",
+          "type": "date",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "check_out",
+          "type": "date",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "reservation_booking_id_kind_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, kind) REFERENCES hotel.booking(id, kind)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "kind"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "reservation_check",
+          "type": "c",
+          "definition": "CHECK (((check_out > check_in) AND isfinite(check_in) AND isfinite(check_out)))",
+          "parent": null,
+          "columns": [
+            "check_out",
+            "check_in"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "reservation_kind_check",
+          "type": "c",
+          "definition": "CHECK ((kind = 'stay'::text))",
+          "parent": null,
+          "columns": [
+            "kind"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "reservation_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (booking_id)",
+          "parent": null,
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "reservation_guest",
+      "columns": [
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "guest_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "reservation_guest_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES hotel.reservation(booking_id)",
+          "parent": "reservation",
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "reservation_guest_guest_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (guest_id) REFERENCES hotel.guest(id)",
+          "parent": "guest",
+          "columns": [
+            "guest_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "reservation_guest_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (booking_id, guest_id)",
+          "parent": null,
+          "columns": [
+            "booking_id",
+            "guest_id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "room",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "room_type_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "room_number",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "room_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_hotel_id_room_number_key",
+          "type": "u",
+          "definition": "UNIQUE (hotel_id, room_number)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "room_number"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_room_type_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (room_type_id, hotel_id) REFERENCES hotel.room_type(id, hotel_id)",
+          "parent": "room_type",
+          "columns": [
+            "room_type_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "room_allocation",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "room_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "check_in",
+          "type": "date",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "check_out",
+          "type": "date",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "'active'::text"
+        },
+        {
+          "name": "occupants",
+          "type": "integer",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "nightly_rate",
+          "type": "numeric(14,2)",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "during",
+          "type": "daterange",
+          "required": false,
+          "identity": "",
+          "generated": "s",
+          "default": "daterange(check_in, check_out, '[)'::text)"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nightly_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((nightly_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "nightly_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_allocation_booking_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, hotel_id) REFERENCES hotel.booking(id, hotel_id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_allocation_check",
+          "type": "c",
+          "definition": "CHECK (((check_out > check_in) AND isfinite(check_in) AND isfinite(check_out)))",
+          "parent": null,
+          "columns": [
+            "check_out",
+            "check_in"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_allocation_check1",
+          "type": "c",
+          "definition": "CHECK ((((purpose = 'stay'::text) AND (booking_id IS NOT NULL) AND (occupants > 0) AND (occupants IS NOT NULL) AND (nightly_rate >= (0)::numeric) AND (nightly_rate IS NOT NULL)) OR ((purpose = 'maintenance'::text) AND (booking_id IS NULL) AND (occupants IS NULL) AND (nightly_rate IS NULL))))",
+          "parent": null,
+          "columns": [
+            "purpose",
+            "booking_id",
+            "occupants",
+            "nightly_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_allocation_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_allocation_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_allocation_purpose_check",
+          "type": "c",
+          "definition": "CHECK ((purpose = ANY (ARRAY['stay'::text, 'maintenance'::text])))",
+          "parent": null,
+          "columns": [
+            "purpose"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_allocation_room_id_during_excl",
+          "type": "x",
+          "definition": "EXCLUDE USING gist (room_id WITH =, during WITH &&) WHERE ((state = 'active'::text))",
+          "parent": null,
+          "columns": [
+            "room_id",
+            "during"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_allocation_room_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (room_id, hotel_id) REFERENCES hotel.room(id, hotel_id)",
+          "parent": "room",
+          "columns": [
+            "room_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_allocation_state_check",
+          "type": "c",
+          "definition": "CHECK ((state = ANY (ARRAY['active'::text, 'released'::text])))",
+          "parent": null,
+          "columns": [
+            "state"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "room_type",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "nightly_rate",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "upgrade_rank",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "nightly_rate_finite",
+          "type": "c",
+          "definition": "CHECK ((nightly_rate <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "nightly_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_type_capacity_check",
+          "type": "c",
+          "definition": "CHECK ((capacity > 0))",
+          "parent": null,
+          "columns": [
+            "capacity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_type_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_type_hotel_id_name_key",
+          "type": "u",
+          "definition": "UNIQUE (hotel_id, name)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_type_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_type_nightly_rate_check",
+          "type": "c",
+          "definition": "CHECK ((nightly_rate >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "nightly_rate"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_type_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_type_upgrade_rank_check",
+          "type": "c",
+          "definition": "CHECK ((upgrade_rank >= 0))",
+          "parent": null,
+          "columns": [
+            "upgrade_rank"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "room_upgrade",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "old_allocation_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "new_allocation_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "effective_date",
+          "type": "date",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "amount_finite",
+          "type": "c",
+          "definition": "CHECK ((amount <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_upgrade_amount_check",
+          "type": "c",
+          "definition": "CHECK ((amount >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "amount"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_upgrade_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id) REFERENCES hotel.reservation(booking_id)",
+          "parent": "reservation",
+          "columns": [
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_upgrade_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_upgrade_new_allocation_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (new_allocation_id, booking_id) REFERENCES hotel.room_allocation(id, booking_id)",
+          "parent": "room_allocation",
+          "columns": [
+            "new_allocation_id",
+            "booking_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "room_upgrade_old_allocation_id_booking_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (old_allocation_id, booking_id) REFERENCES hotel.room_allocation(id, booking_id)",
+          "parent": "room_allocation",
+          "columns": [
+            "old_allocation_id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_upgrade_old_allocation_id_key",
+          "type": "u",
+          "definition": "UNIQUE (old_allocation_id)",
+          "parent": null,
+          "columns": [
+            "old_allocation_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "room_upgrade_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "service",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "service_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "service_hotel_id_name_key",
+          "type": "u",
+          "definition": "UNIQUE (hotel_id, name)",
+          "parent": null,
+          "columns": [
+            "hotel_id",
+            "name"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "service_id_hotel_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, hotel_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "hotel_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "service_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "service_unit_price_check",
+          "type": "c",
+          "definition": "CHECK ((unit_price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "unit_price_finite",
+          "type": "c",
+          "definition": "CHECK ((unit_price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "service_usage",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "booking_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "service_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "included_quantity",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "0"
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric(14,2)",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "used_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "service_usage_booking_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (booking_id, hotel_id) REFERENCES hotel.booking(id, hotel_id)",
+          "parent": "booking",
+          "columns": [
+            "booking_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "service_usage_check",
+          "type": "c",
+          "definition": "CHECK (((included_quantity >= 0) AND (included_quantity <= quantity)))",
+          "parent": null,
+          "columns": [
+            "included_quantity",
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "service_usage_id_booking_id_key",
+          "type": "u",
+          "definition": "UNIQUE (id, booking_id)",
+          "parent": null,
+          "columns": [
+            "id",
+            "booking_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "service_usage_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "service_usage_quantity_check",
+          "type": "c",
+          "definition": "CHECK ((quantity > 0))",
+          "parent": null,
+          "columns": [
+            "quantity"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "service_usage_service_id_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (service_id, hotel_id) REFERENCES hotel.service(id, hotel_id)",
+          "parent": "service",
+          "columns": [
+            "service_id",
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "service_usage_unit_price_check",
+          "type": "c",
+          "definition": "CHECK ((unit_price >= (0)::numeric))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "unit_price_finite",
+          "type": "c",
+          "definition": "CHECK ((unit_price <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))",
+          "parent": null,
+          "columns": [
+            "unit_price"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "department_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "true"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "staff_department_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (department_id) REFERENCES hotel.department(id)",
+          "parent": "department",
+          "columns": [
+            "department_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "staff_email_key",
+          "type": "u",
+          "definition": "UNIQUE (email)",
+          "parent": null,
+          "columns": [
+            "email"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "staff_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        }
+      ]
+    },
+    {
+      "name": "staff_hotel_role",
+      "columns": [
+        {
+          "name": "staff_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "staff_hotel_role_hotel_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id) REFERENCES hotel.hotel(id)",
+          "parent": "hotel",
+          "columns": [
+            "hotel_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "staff_hotel_role_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (staff_id, hotel_id, role)",
+          "parent": null,
+          "columns": [
+            "staff_id",
+            "hotel_id",
+            "role"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "staff_hotel_role_role_check",
+          "type": "c",
+          "definition": "CHECK ((role = ANY (ARRAY['admin'::text, 'frontdesk'::text, 'billing'::text, 'inventory'::text])))",
+          "parent": null,
+          "columns": [
+            "role"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "staff_hotel_role_staff_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (staff_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "staff_id"
+          ],
+          "child_unique": false
+        }
+      ]
+    },
+    {
+      "name": "stock_movement",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "required": true,
+          "identity": "a",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "hotel_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "delta",
+          "type": "integer",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "order_item_id",
+          "type": "bigint",
+          "required": false,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "actor_id",
+          "type": "bigint",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": null
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "identity": "",
+          "generated": "",
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "stock_movement_actor_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_id) REFERENCES hotel.staff(id)",
+          "parent": "staff",
+          "columns": [
+            "actor_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "stock_movement_check",
+          "type": "c",
+          "definition": "CHECK (((reason = ANY (ARRAY['sale'::text, 'return'::text])) = (order_item_id IS NOT NULL)))",
+          "parent": null,
+          "columns": [
+            "reason",
+            "order_item_id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "stock_movement_check1",
+          "type": "c",
+          "definition": "CHECK ((((reason <> 'sale'::text) OR (delta < 0)) AND ((reason <> ALL (ARRAY['restock'::text, 'return'::text])) OR (delta > 0))))",
+          "parent": null,
+          "columns": [
+            "reason",
+            "delta"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "stock_movement_delta_check",
+          "type": "c",
+          "definition": "CHECK ((delta <> 0))",
+          "parent": null,
+          "columns": [
+            "delta"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "stock_movement_hotel_id_product_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (hotel_id, product_id) REFERENCES hotel.inventory(hotel_id, product_id)",
+          "parent": "inventory",
+          "columns": [
+            "hotel_id",
+            "product_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "stock_movement_order_item_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (order_item_id) REFERENCES hotel.order_item(id)",
+          "parent": "order_item",
+          "columns": [
+            "order_item_id"
+          ],
+          "child_unique": false
+        },
+        {
+          "name": "stock_movement_order_item_id_reason_key",
+          "type": "u",
+          "definition": "UNIQUE (order_item_id, reason)",
+          "parent": null,
+          "columns": [
+            "order_item_id",
+            "reason"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "stock_movement_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)",
+          "parent": null,
+          "columns": [
+            "id"
+          ],
+          "child_unique": true
+        },
+        {
+          "name": "stock_movement_reason_check",
+          "type": "c",
+          "definition": "CHECK ((reason = ANY (ARRAY['restock'::text, 'adjustment'::text, 'sale'::text, 'return'::text])))",
+          "parent": null,
+          "columns": [
+            "reason"
+          ],
+          "child_unique": false
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "add_catering",
+      "arguments": "p_actor bigint, p_key text, p_booking bigint, p_package bigint, p_plates integer, p_serving timestamp with time zone",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "adjust_stock",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_product bigint, p_delta integer, p_reason text DEFAULT 'restock'::text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_booking",
+      "arguments": "p_actor bigint, p_hotel bigint, p_booking bigint",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_bookings",
+      "arguments": "p_actor bigint, p_hotel bigint, p_kind text DEFAULT NULL::text, p_status text DEFAULT NULL::text, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_calendar",
+      "arguments": "p_actor bigint, p_hotel bigint, p_start date, p_end date, p_purpose text DEFAULT NULL::text, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_catalog",
+      "arguments": "p_actor bigint, p_hotel bigint, p_kind text, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_customers",
+      "arguments": "p_actor bigint, p_hotel bigint, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_dashboard",
+      "arguments": "p_actor bigint, p_hotel bigint",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_event_availability",
+      "arguments": "p_actor bigint, p_hotel bigint, p_start timestamp with time zone, p_end timestamp with time zone",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_folio_detail",
+      "arguments": "p_actor bigint, p_hotel bigint, p_folio bigint",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_folios",
+      "arguments": "p_actor bigint, p_hotel bigint, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_guests",
+      "arguments": "p_actor bigint, p_hotel bigint, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_hotels",
+      "arguments": "p_actor bigint",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_reports",
+      "arguments": "p_actor bigint, p_hotel bigint, p_kind text",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "api_stock_movements",
+      "arguments": "p_actor bigint, p_hotel bigint, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "available_rooms",
+      "arguments": "p_actor bigint, p_hotel bigint, p_in date, p_out date",
+      "returns": "TABLE(room_id bigint, room_number text, room_type text, nightly_rate numeric, capacity integer)",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "backend_assert_scope",
+      "arguments": "p_actor bigint, p_hotel bigint, p_kind text, p_id bigint",
+      "returns": "void",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "backend_auth_lookup",
+      "arguments": "p_username text",
+      "returns": "TABLE(id bigint, staff_id bigint, password_hash text)",
+      "hotel_app": false,
+      "hotel_auth": true,
+      "hotel_portal": false
+    },
+    {
+      "name": "backend_create_session",
+      "arguments": "p_user_id bigint, p_token_hash text",
+      "returns": "timestamp with time zone",
+      "hotel_app": false,
+      "hotel_auth": true,
+      "hotel_portal": false
+    },
+    {
+      "name": "backend_revoke_session",
+      "arguments": "p_token_hash text",
+      "returns": "void",
+      "hotel_app": false,
+      "hotel_auth": true,
+      "hotel_portal": false
+    },
+    {
+      "name": "backend_session",
+      "arguments": "p_token_hash text",
+      "returns": "TABLE(id bigint, staff_id bigint, username text, staff_name text, hotel_roles jsonb)",
+      "hotel_app": false,
+      "hotel_auth": true,
+      "hotel_portal": false
+    },
+    {
+      "name": "block_resource",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_kind text, p_resource bigint, p_start timestamp with time zone, p_end timestamp with time zone, p_note text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "cancel_booking",
+      "arguments": "p_actor bigint, p_key text, p_booking bigint, p_reason text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "check_in",
+      "arguments": "p_actor bigint, p_booking bigint",
+      "returns": "void",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "close_folio",
+      "arguments": "p_actor bigint, p_folio bigint",
+      "returns": "void",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "complete_booking",
+      "arguments": "p_actor bigint, p_booking bigint",
+      "returns": "void",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "configure_inventory",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_product bigint, p_price numeric, p_reorder integer, p_active boolean DEFAULT true",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "create_customer",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_type text, p_name text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text, p_company text DEFAULT NULL::text, p_tax_id text DEFAULT NULL::text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "create_guest",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_name text, p_email text DEFAULT NULL::text, p_phone text DEFAULT NULL::text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "create_product",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_name text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "get_folio",
+      "arguments": "p_actor bigint, p_folio bigint",
+      "returns": "SETOF hotel.folio_balance",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "issue_invoice",
+      "arguments": "p_actor bigint, p_folio bigint",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "open_folio",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_customer bigint",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "place_order",
+      "arguments": "p_actor bigint, p_key text, p_booking bigint, p_items jsonb",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "portal_accept_corporate",
+      "arguments": "p_hash text, p_email text, p_password_hash text",
+      "returns": "bigint",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_availability",
+      "arguments": "p_hash text, p_hotel bigint, p_in date, p_out date, p_guests integer",
+      "returns": "jsonb",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_book",
+      "arguments": "p_hash text, p_key text, p_hotel bigint, p_type bigint, p_in date, p_out date, p_guests integer",
+      "returns": "bigint",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_booking",
+      "arguments": "p_hash text, p_id bigint",
+      "returns": "jsonb",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_bookings",
+      "arguments": "p_hash text, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_cancel",
+      "arguments": "p_hash text, p_key text, p_booking bigint, p_reason text",
+      "returns": "bigint",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_create_session",
+      "arguments": "p_user bigint, p_hash text",
+      "returns": "timestamp with time zone",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_hotels",
+      "arguments": "",
+      "returns": "jsonb",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_login_lookup",
+      "arguments": "p_email text",
+      "returns": "TABLE(id bigint, password_hash text)",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_logout",
+      "arguments": "p_hash text",
+      "returns": "void",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_register",
+      "arguments": "p_email text, p_name text, p_password_hash text",
+      "returns": "bigint",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "portal_session",
+      "arguments": "p_hash text",
+      "returns": "jsonb",
+      "hotel_app": false,
+      "hotel_auth": false,
+      "hotel_portal": true
+    },
+    {
+      "name": "record_payment",
+      "arguments": "p_actor bigint, p_key text, p_folio bigint, p_amount numeric, p_method text, p_reference text DEFAULT NULL::text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "record_service",
+      "arguments": "p_actor bigint, p_key text, p_booking bigint, p_service bigint, p_quantity integer",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "refund_payment",
+      "arguments": "p_actor bigint, p_key text, p_payment bigint, p_amount numeric, p_reason text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "register_guest",
+      "arguments": "p_actor bigint, p_booking bigint, p_guest bigint",
+      "returns": "void",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "release_block",
+      "arguments": "p_actor bigint, p_kind text, p_id bigint",
+      "returns": "void",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "reserve_event",
+      "arguments": "p_actor bigint, p_key text, p_folio bigint, p_space bigint, p_name text, p_start timestamp with time zone, p_end timestamp with time zone, p_attendees integer",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "reserve_rooms",
+      "arguments": "p_actor bigint, p_key text, p_folio bigint, p_rooms bigint[], p_in date, p_out date, p_occupants integer DEFAULT 1, p_package bigint DEFAULT NULL::bigint",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "return_order",
+      "arguments": "p_actor bigint, p_key text, p_order bigint",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "save_catalog",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_kind text, p_id bigint, p_values jsonb",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "set_package_service",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_package bigint, p_service bigint, p_quantity integer",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "staff_corporate_accounts",
+      "arguments": "p_actor bigint, p_hotel bigint, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "staff_create_corporate",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_company text, p_contact text, p_email text, p_phone text, p_tax text, p_verification text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "staff_invite_corporate",
+      "arguments": "p_actor bigint, p_hotel bigint, p_customer bigint, p_hash text",
+      "returns": "jsonb",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "staff_set_corporate_access",
+      "arguments": "p_actor bigint, p_key text, p_hotel bigint, p_customer bigint, p_enabled boolean, p_reason text",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    },
+    {
+      "name": "upgrade_room",
+      "arguments": "p_actor bigint, p_key text, p_allocation bigint, p_target bigint, p_effective date",
+      "returns": "bigint",
+      "hotel_app": true,
+      "hotel_auth": false,
+      "hotel_portal": false
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+erDiagram
+  accommodation_package {
+    bigint id PK
+    bigint hotel_id FK
+    bigint room_type_id FK
+    text name
+    integer nights
+    numeric price
+    boolean active
+  }
+  hotel ||--o{ accommodation_package : "hotel_id"
+  room_type ||--o{ accommodation_package : "room_type_id,hotel_id"
+  app_session {
+    bigint id PK
+    bigint user_id FK
+    text token_hash
+    timestamp created_at
+    timestamp expires_at
+    timestamp revoked_at
+  }
+  app_user ||--o{ app_session : "user_id"
+  app_user {
+    bigint id PK
+    bigint staff_id FK
+    text username
+    text password_hash
+    boolean active
+  }
+  staff ||--o| app_user : "staff_id"
+  audit_log {
+    bigint id PK
+    text operation
+    bigint actor_id FK
+    bigint hotel_id FK
+    bigint entity_id
+    jsonb details
+    timestamp recorded_at
+  }
+  staff ||--o{ audit_log : "actor_id"
+  hotel ||--o{ audit_log : "hotel_id"
+  booking {
+    bigint id PK
+    bigint hotel_id FK
+    bigint customer_id FK
+    bigint folio_id FK
+    text kind
+    text status
+    numeric tax_rate
+    numeric cancellation_rate
+    timestamp created_at
+    bigint created_by FK
+  }
+  staff ||--o{ booking : "created_by"
+  customer ||--o{ booking : "customer_id"
+  folio ||--o{ booking : "folio_id,hotel_id,customer_id"
+  hotel ||--o{ booking : "hotel_id"
+  cancellation {
+    bigint id PK
+    bigint booking_id FK
+    text reason
+    numeric fee
+    bigint actor_id FK
+    timestamp cancelled_at
+  }
+  staff ||--o{ cancellation : "actor_id"
+  booking ||--o| cancellation : "booking_id"
+  catering_package {
+    bigint id PK
+    bigint hotel_id FK
+    text name
+    numeric price_per_plate
+    boolean active
+  }
+  hotel ||--o{ catering_package : "hotel_id"
+  charge {
+    bigint id PK
+    bigint hotel_id FK
+    bigint folio_id FK
+    bigint booking_id FK
+    text kind
+    text description
+    numeric quantity
+    numeric unit_price
+    numeric tax_rate
+    smallint sign
+    numeric net_amount
+    numeric tax_amount
+    bigint allocation_id FK
+    bigint event_allocation_id FK
+    bigint package_booking_id FK
+    bigint service_usage_id FK
+    bigint event_catering_id FK
+    bigint order_item_id FK
+    bigint upgrade_id FK
+    bigint cancellation_id FK
+    bigint reversal_of FK
+    timestamp recorded_at
+  }
+  room_allocation |o--o{ charge : "allocation_id,booking_id"
+  booking ||--o{ charge : "booking_id,hotel_id,folio_id"
+  cancellation |o--o{ charge : "cancellation_id,booking_id"
+  event_allocation |o--o{ charge : "event_allocation_id,booking_id"
+  event_catering |o--o{ charge : "event_catering_id,booking_id"
+  order_item |o--o{ charge : "order_item_id,booking_id"
+  package_booking |o--o{ charge : "package_booking_id,booking_id"
+  charge |o--o| charge : "reversal_of"
+  service_usage |o--o{ charge : "service_usage_id,booking_id"
+  room_upgrade |o--o{ charge : "upgrade_id,booking_id"
+  corporate_access {
+    bigint customer_id FK,PK
+    bigint managing_hotel_id FK
+    text representative_email
+    bigint verified_by FK
+    text verification_reference
+    timestamp verified_at
+    boolean enabled
+  }
+  customer ||--o| corporate_access : "customer_id"
+  hotel ||--o{ corporate_access : "managing_hotel_id"
+  staff ||--o{ corporate_access : "verified_by"
+  corporate_access_event {
+    bigint id PK
+    bigint customer_id FK
+    bigint staff_id FK
+    bigint user_id FK
+    text action
+    text note
+    timestamp created_at
+  }
+  corporate_access ||--o{ corporate_access_event : "customer_id"
+  staff |o--o{ corporate_access_event : "staff_id"
+  customer_user |o--o{ corporate_access_event : "user_id"
+  corporate_invitation {
+    bigint id PK
+    bigint customer_id FK
+    text token_hash
+    bigint issued_by FK
+    timestamp created_at
+    timestamp expires_at
+    timestamp revoked_at
+    timestamp accepted_at
+  }
+  corporate_access ||--o{ corporate_invitation : "customer_id"
+  staff ||--o{ corporate_invitation : "issued_by"
+  customer {
+    bigint id PK
+    text customer_type
+    text display_name
+    text email
+    text phone
+    text company_name
+    text tax_identifier
+    boolean active
+  }
+  customer_activity {
+    bigint id PK
+    bigint user_id FK
+    bigint booking_id FK
+    text action
+    timestamp created_at
+  }
+  booking ||--o{ customer_activity : "booking_id"
+  customer_user ||--o{ customer_activity : "user_id"
+  customer_session {
+    bigint id PK
+    bigint user_id FK
+    text token_hash
+    timestamp created_at
+    timestamp expires_at
+    timestamp revoked_at
+  }
+  customer_user ||--o{ customer_session : "user_id"
+  customer_user {
+    bigint id PK
+    bigint customer_id FK
+    text email
+    text password_hash
+    boolean active
+    timestamp created_at
+  }
+  customer ||--o| customer_user : "customer_id"
+  department {
+    bigint id PK
+    text name
+  }
+  event_allocation {
+    bigint id PK
+    bigint hotel_id FK
+    bigint event_space_id FK
+    bigint booking_id FK
+    timestamp starts_at
+    timestamp ends_at
+    text purpose
+    text state
+    numeric hourly_rate
+    text note
+    tstzrange during
+  }
+  booking |o--o| event_allocation : "booking_id,hotel_id"
+  event_space ||--o{ event_allocation : "event_space_id,hotel_id"
+  event_catering {
+    bigint id PK
+    bigint booking_id FK
+    bigint hotel_id FK
+    bigint catering_package_id FK
+    integer plates
+    numeric unit_price
+    timestamp serving_time
+  }
+  event_reservation ||--o{ event_catering : "booking_id"
+  booking ||--o{ event_catering : "booking_id,hotel_id"
+  catering_package ||--o{ event_catering : "catering_package_id,hotel_id"
+  event_reservation {
+    bigint booking_id FK,PK
+    text kind FK
+    text name
+    integer attendees
+  }
+  booking ||--o| event_reservation : "booking_id,kind"
+  event_space {
+    bigint id PK
+    bigint hotel_id FK
+    text name
+    integer capacity
+    numeric hourly_rate
+    boolean active
+  }
+  hotel ||--o{ event_space : "hotel_id"
+  facility {
+    bigint id PK
+    bigint hotel_id FK
+    text name
+    text description
+    boolean active
+  }
+  hotel ||--o{ facility : "hotel_id"
+  folio {
+    bigint id PK
+    bigint hotel_id FK
+    bigint customer_id FK
+    character currency
+    text status
+    timestamp created_at
+  }
+  customer ||--o{ folio : "customer_id"
+  hotel ||--o{ folio : "hotel_id"
+  guest {
+    bigint id PK
+    text full_name
+    text email
+    text phone
+  }
+  hotel {
+    bigint id PK
+    text name
+    text address
+    text city
+    text country
+    text postal_code
+    text phone
+    text timezone
+    character currency
+    numeric tax_rate
+    numeric cancellation_rate
+    boolean active
+  }
+  inventory {
+    bigint hotel_id FK,PK
+    bigint product_id FK,PK
+    integer quantity
+    integer reorder_level
+    numeric unit_price
+    boolean active
+  }
+  hotel ||--o{ inventory : "hotel_id"
+  product ||--o{ inventory : "product_id"
+  invoice {
+    bigint id PK
+    bigint folio_id FK
+    text customer_name
+    text company_name
+    text tax_identifier
+    text hotel_name
+    text hotel_address
+    character currency
+    numeric net_amount
+    numeric tax_amount
+    numeric total_amount
+    timestamp issued_at
+  }
+  folio ||--o| invoice : "folio_id"
+  order_item {
+    bigint id PK
+    bigint order_id FK
+    bigint booking_id FK
+    bigint hotel_id FK
+    bigint product_id FK
+    integer quantity
+    numeric unit_price
+  }
+  inventory ||--o{ order_item : "hotel_id,product_id"
+  product_order ||--o{ order_item : "order_id,booking_id"
+  product_order ||--o{ order_item : "order_id,hotel_id"
+  package_booking {
+    bigint id PK
+    bigint booking_id FK
+    bigint hotel_id FK
+    bigint package_id FK
+    text name_snapshot
+    integer nights
+    numeric price
+  }
+  reservation ||--o| package_booking : "booking_id"
+  booking ||--o| package_booking : "booking_id,hotel_id"
+  accommodation_package ||--o{ package_booking : "package_id,hotel_id"
+  package_entitlement {
+    bigint package_booking_id FK,PK
+    bigint service_id FK,PK
+    integer quantity
+  }
+  package_booking ||--o{ package_entitlement : "package_booking_id"
+  service ||--o{ package_entitlement : "service_id"
+  package_service {
+    bigint package_id FK,PK
+    bigint service_id FK,PK
+    bigint hotel_id FK
+    integer quantity
+  }
+  accommodation_package ||--o{ package_service : "package_id,hotel_id"
+  service ||--o{ package_service : "service_id,hotel_id"
+  payment {
+    bigint id PK
+    bigint folio_id FK
+    numeric amount
+    text method
+    text external_reference
+    bigint actor_id FK
+    timestamp paid_at
+  }
+  staff ||--o{ payment : "actor_id"
+  folio ||--o{ payment : "folio_id"
+  portal_service {
+    boolean singleton PK
+    bigint staff_id FK
+  }
+  staff ||--o| portal_service : "staff_id"
+  product {
+    bigint id PK
+    text name
+    boolean active
+  }
+  product_order {
+    bigint id PK
+    bigint booking_id FK
+    bigint hotel_id FK
+    text status
+    timestamp ordered_at
+  }
+  booking ||--o{ product_order : "booking_id,hotel_id"
+  refund {
+    bigint id PK
+    bigint payment_id FK
+    numeric amount
+    text reason
+    bigint actor_id FK
+    timestamp refunded_at
+  }
+  staff ||--o{ refund : "actor_id"
+  payment ||--o{ refund : "payment_id"
+  request_log {
+    text request_key PK
+    text operation
+    jsonb payload
+    bigint result_id
+    timestamp recorded_at
+  }
+  reservation {
+    bigint booking_id FK,PK
+    text kind FK
+    date check_in
+    date check_out
+  }
+  booking ||--o| reservation : "booking_id,kind"
+  reservation_guest {
+    bigint booking_id FK,PK
+    bigint guest_id FK,PK
+  }
+  reservation ||--o{ reservation_guest : "booking_id"
+  guest ||--o{ reservation_guest : "guest_id"
+  room {
+    bigint id PK
+    bigint hotel_id FK
+    bigint room_type_id FK
+    text room_number
+    boolean active
+  }
+  hotel ||--o{ room : "hotel_id"
+  room_type ||--o{ room : "room_type_id,hotel_id"
+  room_allocation {
+    bigint id PK
+    bigint hotel_id FK
+    bigint room_id FK
+    bigint booking_id FK
+    date check_in
+    date check_out
+    text purpose
+    text state
+    integer occupants
+    numeric nightly_rate
+    text note
+    daterange during
+  }
+  booking |o--o{ room_allocation : "booking_id,hotel_id"
+  room ||--o{ room_allocation : "room_id,hotel_id"
+  room_type {
+    bigint id PK
+    bigint hotel_id FK
+    text name
+    integer capacity
+    numeric nightly_rate
+    integer upgrade_rank
+    boolean active
+  }
+  hotel ||--o{ room_type : "hotel_id"
+  room_upgrade {
+    bigint id PK
+    bigint booking_id FK
+    bigint old_allocation_id FK
+    bigint new_allocation_id FK
+    date effective_date
+    numeric amount
+  }
+  reservation ||--o{ room_upgrade : "booking_id"
+  room_allocation ||--o{ room_upgrade : "new_allocation_id,booking_id"
+  room_allocation ||--o| room_upgrade : "old_allocation_id,booking_id"
+  service {
+    bigint id PK
+    bigint hotel_id FK
+    text name
+    numeric unit_price
+    boolean active
+  }
+  hotel ||--o{ service : "hotel_id"
+  service_usage {
+    bigint id PK
+    bigint booking_id FK
+    bigint hotel_id FK
+    bigint service_id FK
+    integer quantity
+    integer included_quantity
+    numeric unit_price
+    timestamp used_at
+  }
+  booking ||--o{ service_usage : "booking_id,hotel_id"
+  service ||--o{ service_usage : "service_id,hotel_id"
+  staff {
+    bigint id PK
+    text full_name
+    text email
+    bigint department_id FK
+    boolean active
+  }
+  department ||--o{ staff : "department_id"
+  staff_hotel_role {
+    bigint staff_id FK,PK
+    bigint hotel_id FK,PK
+    text role PK
+  }
+  hotel ||--o{ staff_hotel_role : "hotel_id"
+  staff ||--o{ staff_hotel_role : "staff_id"
+  stock_movement {
+    bigint id PK
+    bigint hotel_id FK
+    bigint product_id FK
+    integer delta
+    text reason
+    bigint order_item_id FK
+    bigint actor_id FK
+    timestamp recorded_at
+  }
+  staff ||--o{ stock_movement : "actor_id"
+  inventory ||--o{ stock_movement : "hotel_id,product_id"
+  order_item |o--o{ stock_movement : "order_item_id"

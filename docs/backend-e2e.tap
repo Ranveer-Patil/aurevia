@@ -1,0 +1,234 @@
+TAP version 13
+# Subtest: customer booking ownership and lifecycle
+    # Subtest: public hotel discovery and private bookings
+    ok 1 - public hotel discovery and private bookings
+      ---
+      duration_ms: 18.996625
+      type: 'test'
+      ...
+    # Subtest: registration creates isolated identities
+    ok 2 - registration creates isolated identities
+      ---
+      duration_ms: 111.617375
+      type: 'test'
+      ...
+    # Subtest: login rejects wrong password and accepts normalized email
+    ok 3 - login rejects wrong password and accepts normalized email
+      ---
+      duration_ms: 95.081166
+      type: 'test'
+      ...
+    # Subtest: availability and strict input validation
+    ok 4 - availability and strict input validation
+      ---
+      duration_ms: 6.617583
+      type: 'test'
+      ...
+    # Subtest: booking retries return the same stay
+    ok 5 - booking retries return the same stay
+      ---
+      duration_ms: 15.286167
+      type: 'test'
+      ...
+    # Subtest: other guests cannot list, read, or cancel this stay
+    ok 6 - other guests cannot list, read, or cancel this stay
+      ---
+      duration_ms: 6.985917
+      type: 'test'
+      ...
+    # Subtest: own cancellation is idempotent
+    ok 7 - own cancellation is idempotent
+      ---
+      duration_ms: 10.161917
+      type: 'test'
+      ...
+    # Subtest: logout revokes customer access
+    ok 8 - logout revokes customer access
+      ---
+      duration_ms: 5.664542
+      type: 'test'
+      ...
+    1..8
+ok 1 - customer booking ownership and lifecycle
+  ---
+  duration_ms: 271.704667
+  type: 'test'
+  ...
+# Subtest: Hotel backend HTTP integration
+    # Subtest: public liveness and unauthenticated protected routes
+    ok 1 - public liveness and unauthenticated protected routes
+      ---
+      duration_ms: 18.432167
+      type: 'test'
+      ...
+    # Subtest: real staff login returns opaque tokens and safe user profiles
+    ok 2 - real staff login returns opaque tokens and safe user profiles
+      ---
+      duration_ms: 199.817333
+      type: 'test'
+      ...
+    # Subtest: hotel assignment and role-based read boundaries
+    ok 3 - hotel assignment and role-based read boundaries
+      ---
+      duration_ms: 14.5215
+      type: 'test'
+      ...
+    # Subtest: strict identifiers, actor injection, pagination and retry-key validation
+    ok 4 - strict identifiers, actor injection, pagination and retry-key validation
+      ---
+      duration_ms: 10.976625
+      type: 'test'
+      ...
+    # Subtest: create folio once on retry and isolate idempotency by actor
+    ok 5 - create folio once on retry and isolate idempotency by actor
+      ---
+      duration_ms: 8.645084
+      type: 'test'
+      ...
+    # Subtest: reserve stay and retain dates, prices, and allocation IDs
+    ok 6 - reserve stay and retain dates, prices, and allocation IDs
+      ---
+      duration_ms: 13.593125
+      type: 'test'
+      ...
+    # Subtest: reject invalid dates, duplicate rooms, and cross-hotel references
+    ok 7 - reject invalid dates, duplicate rooms, and cross-hotel references
+      ---
+      duration_ms: 6.31025
+      type: 'test'
+      ...
+    # Subtest: multi-room failure rolls back the entire booking and preserves retry key
+    ok 8 - multi-room failure rolls back the entire booking and preserves retry key
+      ---
+      duration_ms: 7.705166
+      type: 'test'
+      ...
+    # Subtest: hotel URL cannot be bypassed by a two-hotel admin
+    ok 9 - hotel URL cannot be bypassed by a two-hotel admin
+      ---
+      duration_ms: 23.608875
+      type: 'test'
+      ...
+    # Subtest: multi-product failure rolls back earlier stock changes and all charges
+    ok 10 - multi-product failure rolls back earlier stock changes and all charges
+      ---
+      duration_ms: 11.361
+      type: 'test'
+      ...
+    # Subtest: sell and return products exactly once
+    ok 11 - sell and return products exactly once
+      ---
+      duration_ms: 12.665542
+      type: 'test'
+      ...
+    # Subtest: payment validation and financial role enforcement
+    ok 12 - payment validation and financial role enforcement
+      ---
+      duration_ms: 7.197542
+      type: 'test'
+      ...
+    # Subtest: simultaneous identical payment requests create one receipt
+    ok 13 - simultaneous identical payment requests create one receipt
+      ---
+      duration_ms: 10.534792
+      type: 'test'
+      ...
+    # Subtest: future cancellation releases room and retains exactly the agreed fee
+    ok 14 - future cancellation releases room and retains exactly the agreed fee
+      ---
+      duration_ms: 10.454292
+      type: 'test'
+      ...
+    # Subtest: partial refunds, immutable invoice, and fully settled folio closure
+    ok 15 - partial refunds, immutable invoice, and fully settled folio closure
+      ---
+      duration_ms: 10.537875
+      type: 'test'
+      ...
+    # Subtest: upgrade preserves allocation history and posts the remaining-night premium
+    ok 16 - upgrade preserves allocation history and posts the remaining-night premium
+      ---
+      duration_ms: 11.471292
+      type: 'test'
+      ...
+    # Subtest: package stay check-in and repeated usage consume allowance once
+    ok 17 - package stay check-in and repeated usage consume allowance once
+      ---
+      duration_ms: 17.761459
+      type: 'test'
+      ...
+    # Subtest: event offsets, equivalent-instant retries, catering, and boundary validation
+    ok 18 - event offsets, equivalent-instant retries, catering, and boundary validation
+      ---
+      duration_ms: 13.455708
+      type: 'test'
+      ...
+    # Subtest: simultaneous overlapping reservations allow exactly one commit
+    ok 19 - simultaneous overlapping reservations allow exactly one commit
+      ---
+      duration_ms: 8.051417
+      type: 'test'
+      ...
+    # Subtest: simultaneous sales cannot oversell the last product unit
+    ok 20 - simultaneous sales cannot oversell the last product unit
+      ---
+      duration_ms: 8.759041
+      type: 'test'
+      ...
+    # Subtest: simultaneous refunds cannot exceed the remaining account credit
+    ok 21 - simultaneous refunds cannot exceed the remaining account credit
+      ---
+      duration_ms: 4.510541
+      type: 'test'
+      ...
+    # Subtest: catalog schemas, role boundaries, and literal SQL punctuation
+    ok 22 - catalog schemas, role boundaries, and literal SQL punctuation
+      ---
+      duration_ms: 7.545709
+      type: 'test'
+      ...
+    # Subtest: maintenance shares room exclusion and rejects wrong-hotel release
+    ok 23 - maintenance shares room exclusion and rejects wrong-hotel release
+      ---
+      duration_ms: 7.230834
+      type: 'test'
+      ...
+    # Subtest: every catalog and report branch has a safe, scoped read contract
+    ok 24 - every catalog and report branch has a safe, scoped read contract
+      ---
+      duration_ms: 21.104416
+      type: 'test'
+      ...
+    # Subtest: calendar scopes, half-open dates, pagination and maintenance rediscovery
+    ok 25 - calendar scopes, half-open dates, pagination and maintenance rediscovery
+      ---
+      duration_ms: 16.327625
+      type: 'test'
+      ...
+    # Subtest: large supported amounts preserve exact cents in nested JSON
+    ok 26 - large supported amounts preserve exact cents in nested JSON
+      ---
+      duration_ms: 4.896083
+      type: 'test'
+      ...
+    # Subtest: wrong credentials are rejected and logout revokes the existing session
+    ok 27 - wrong credentials are rejected and logout revokes the existing session
+      ---
+      duration_ms: 50.937542
+      type: 'test'
+      ...
+    1..27
+ok 2 - Hotel backend HTTP integration
+  ---
+  duration_ms: 540.310084
+  type: 'test'
+  ...
+1..2
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 880.951292

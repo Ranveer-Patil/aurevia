@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: verified corporate enrollment and self-service
+    # Subtest: staff authentication and personal signup cannot self-assign corporate access
+    ok 1 - staff authentication and personal signup cannot self-assign corporate access
+      ---
+      duration_ms: 188.158
+      type: 'test'
+      ...
+    # Subtest: only administrators can verify; verification is mandatory and creation is idempotent
+    ok 2 - only administrators can verify; verification is mandatory and creation is idempotent
+      ---
+      duration_ms: 63.426875
+      type: 'test'
+      ...
+    # Subtest: property scope applies even to an admin assigned to both hotels
+    ok 3 - property scope applies even to an admin assigned to both hotels
+      ---
+      duration_ms: 8.787125
+      type: 'test'
+      ...
+    # Subtest: invitation replacement revokes old codes; email must match
+    ok 4 - invitation replacement revokes old codes; email must match
+      ---
+      duration_ms: 102.474917
+      type: 'test'
+      ...
+    # Subtest: activation binds the existing company and is single-use
+    ok 5 - activation binds the existing company and is single-use
+      ---
+      duration_ms: 150.076042
+      type: 'test'
+      ...
+    # Subtest: expired invitation is rejected
+    ok 6 - expired invitation is rejected
+      ---
+      duration_ms: 50.020209
+      type: 'test'
+      ...
+    # Subtest: company bookings use corporate billing and stay private
+    ok 7 - company bookings use corporate billing and stay private
+      ---
+      duration_ms: 25.670709
+      type: 'test'
+      ...
+    # Subtest: suspension revokes sessions; resume requires fresh sign-in and preserves stays
+    ok 8 - suspension revokes sessions; resume requires fresh sign-in and preserves stays
+      ---
+      duration_ms: 124.234459
+      type: 'test'
+      ...
+    # Subtest: concurrent activation can create only one company login
+    ok 9 - concurrent activation can create only one company login
+      ---
+      duration_ms: 59.245792
+      type: 'test'
+      ...
+    # Subtest: suspended pending accounts cannot activate; resume needs a new invitation
+    ok 10 - suspended pending accounts cannot activate; resume needs a new invitation
+      ---
+      duration_ms: 55.189583
+      type: 'test'
+      ...
+    1..10
+ok 1 - verified corporate enrollment and self-service
+  ---
+  duration_ms: 829.002209
+  type: 'test'
+  ...
+1..1
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 869.76775

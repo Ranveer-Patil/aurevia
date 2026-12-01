@@ -1,0 +1,5480 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Aurevia Operations API",
+    "version": "0.1.0",
+    "description": "Staff and guest APIs for Aurevia Hotels & Resorts. BIGINT IDs and monetary amounts use decimal strings. No payment gateway is connected."
+  },
+  "paths": {
+    "/api/v1/hotels/{hotelId}/folios": {
+      "post": {
+        "operationId": "openFolio",
+        "summary": "Open a customer billing account",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customerId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  }
+                },
+                "required": [
+                  "customerId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      },
+      "get": {
+        "operationId": "folios",
+        "summary": "List customer billing accounts",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,6}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/reservations": {
+      "post": {
+        "operationId": "reserveRooms",
+        "summary": "Reserve physical rooms atomically",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "folioId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "roomIds": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[1-9]\\d{0,18}$"
+                    }
+                  },
+                  "checkIn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "checkOut": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "occupantsPerRoom": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "packageId": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  }
+                },
+                "required": [
+                  "folioId",
+                  "roomIds",
+                  "checkIn",
+                  "checkOut"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/events": {
+      "post": {
+        "operationId": "reserveEvent",
+        "summary": "Reserve an event space",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "folioId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "spaceId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "attendees": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "folioId",
+                  "spaceId",
+                  "name",
+                  "startsAt",
+                  "endsAt",
+                  "attendees"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{bookingId}/cancellations": {
+      "post": {
+        "operationId": "cancelBooking",
+        "summary": "Cancel an eligible booking and post the fee",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/allocations/{allocationId}/upgrade": {
+      "post": {
+        "operationId": "upgradeRoom",
+        "summary": "Upgrade a room for the remaining period",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "allocationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetRoomId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "effectiveDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "targetRoomId",
+                  "effectiveDate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{bookingId}/catering": {
+      "post": {
+        "operationId": "catering",
+        "summary": "Add an event catering selection",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "packageId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "plates": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "servingTime": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "packageId",
+                  "plates",
+                  "servingTime"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{bookingId}/services": {
+      "post": {
+        "operationId": "service",
+        "summary": "Record actual service usage",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serviceId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "serviceId",
+                  "quantity"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{bookingId}/orders": {
+      "post": {
+        "operationId": "order",
+        "summary": "Sell products and reduce stock atomically",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "productId": {
+                          "type": "string",
+                          "pattern": "^[1-9]\\d{0,18}$"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000
+                        }
+                      },
+                      "required": [
+                        "productId",
+                        "quantity"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/orders/{orderId}/return": {
+      "post": {
+        "operationId": "returnOrder",
+        "summary": "Return a full product order",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/folios/{folioId}/payments": {
+      "post": {
+        "operationId": "payment",
+        "summary": "Record a successful payment receipt",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "card",
+                      "bank"
+                    ]
+                  },
+                  "reference": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "amount",
+                  "method"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/payments/{paymentId}/refunds": {
+      "post": {
+        "operationId": "refund",
+        "summary": "Record a refund bounded by payment and folio credit",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "amount",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{bookingId}/guests": {
+      "post": {
+        "operationId": "registerGuest",
+        "summary": "Register a staying guest",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "guestId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  }
+                },
+                "required": [
+                  "guestId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{bookingId}/check-in": {
+      "post": {
+        "operationId": "checkIn",
+        "summary": "Check in a stay on arrival day",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{bookingId}/complete": {
+      "post": {
+        "operationId": "complete",
+        "summary": "Complete a stay or ended event",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/folios/{folioId}/invoice": {
+      "post": {
+        "operationId": "invoice",
+        "summary": "Issue the final immutable invoice",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/folios/{folioId}/close": {
+      "post": {
+        "operationId": "closeFolio",
+        "summary": "Close a fully settled invoiced account",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/customers": {
+      "post": {
+        "operationId": "createCustomer",
+        "summary": "Create an individual or corporate customer",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "email": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 254,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "phone": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 30
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "individual"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "email": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 254,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "phone": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 30
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "corporate"
+                        ]
+                      },
+                      "company": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "taxIdentifier": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type",
+                      "company"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      },
+      "get": {
+        "operationId": "customers",
+        "summary": "List the shared customer directory for authorized staff",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,6}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/guests": {
+      "post": {
+        "operationId": "createGuest",
+        "summary": "Create a human guest record",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "email": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "phone": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 30
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      },
+      "get": {
+        "operationId": "guests",
+        "summary": "List human guests for registration",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,6}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/products": {
+      "post": {
+        "operationId": "createProduct",
+        "summary": "Create a shared product identity",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/inventory/{productId}/configuration": {
+      "post": {
+        "operationId": "configureInventory",
+        "summary": "Configure a hotel product offering",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "unitPrice": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                  },
+                  "reorderLevel": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "active": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "unitPrice",
+                  "reorderLevel"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/inventory/{productId}/adjustments": {
+      "post": {
+        "operationId": "adjustStock",
+        "summary": "Restock or adjust hotel inventory",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "delta": {
+                    "type": "integer",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "reason": {
+                    "default": "restock",
+                    "type": "string",
+                    "enum": [
+                      "restock",
+                      "adjustment"
+                    ]
+                  }
+                },
+                "required": [
+                  "delta"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/catalog/{kind}": {
+      "post": {
+        "operationId": "createCatalog",
+        "summary": "Create a hotel catalog record",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "room_type",
+                "room",
+                "facility",
+                "service",
+                "accommodation_package",
+                "event_space",
+                "catering_package"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      },
+                      "nightly_rate": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "upgrade_rank": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "capacity",
+                      "nightly_rate",
+                      "upgrade_rank"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "room_type_id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,18}$"
+                      },
+                      "room_number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "room_type_id",
+                      "room_number"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "unit_price": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "unit_price"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "room_type_id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,18}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "nights": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 365
+                      },
+                      "price": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "room_type_id",
+                      "name",
+                      "nights",
+                      "price"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      },
+                      "hourly_rate": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "capacity",
+                      "hourly_rate"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "price_per_plate": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "price_per_plate"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      },
+      "get": {
+        "operationId": "catalog",
+        "summary": "List a supported resource catalog",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "room_type",
+                "room",
+                "facility",
+                "service",
+                "accommodation_package",
+                "event_space",
+                "catering_package",
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,6}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/catalog/{kind}/{id}": {
+      "patch": {
+        "operationId": "updateCatalog",
+        "summary": "Update allowed fields or deactivate a catalog record",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "room_type",
+                "room",
+                "facility",
+                "service",
+                "accommodation_package",
+                "event_space",
+                "catering_package"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      },
+                      "nightly_rate": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "upgrade_rank": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "room_type_id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,18}$"
+                      },
+                      "room_number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "unit_price": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "room_type_id": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,18}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "nights": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 365
+                      },
+                      "price": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      },
+                      "hourly_rate": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "price_per_plate": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/packages/{packageId}/services": {
+      "post": {
+        "operationId": "packageService",
+        "summary": "Set or remove a catalog package allowance",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "packageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serviceId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "serviceId",
+                  "quantity"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/maintenance": {
+      "post": {
+        "operationId": "block",
+        "summary": "Block a room or event space for maintenance",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse exactly this key and body after a network failure. Scoped to staff, hotel, and operation."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "room",
+                      "event"
+                    ]
+                  },
+                  "resourceId": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,18}$"
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "resourceId",
+                  "startsAt",
+                  "endsAt",
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/maintenance/{kind}/{id}/release": {
+      "post": {
+        "operationId": "releaseBlock",
+        "summary": "Release a maintenance block",
+        "tags": [
+          "Operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "room",
+                "event"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed result, or original result of an identical retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels": {
+      "get": {
+        "operationId": "hotels",
+        "summary": "List assigned hotels and roles",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/calendar": {
+      "get": {
+        "operationId": "calendar",
+        "summary": "List room and event allocations, including maintenance, over at most 366 hotel-local days",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,6}$"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "stay",
+                "event",
+                "maintenance"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/dashboard": {
+      "get": {
+        "operationId": "dashboard",
+        "summary": "Read role-appropriate operational counts",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings": {
+      "get": {
+        "operationId": "bookings",
+        "summary": "List scoped bookings",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,6}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "stay",
+                "event"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "checked_in",
+                "completed",
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/bookings/{id}": {
+      "get": {
+        "operationId": "booking",
+        "summary": "Inspect a booking and its supported activity",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/folios/{id}": {
+      "get": {
+        "operationId": "folio",
+        "summary": "Inspect charges, payments, refunds, and invoice",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/stock-movements": {
+      "get": {
+        "operationId": "movements",
+        "summary": "Inspect the hotel stock ledger",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,3}$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,6}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/reports/{kind}": {
+      "get": {
+        "operationId": "report",
+        "summary": "Run a named, hotel-scoped report",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "balances",
+                "low_stock",
+                "inventory_reconciliation",
+                "occupied_rooms",
+                "booked_room_nights",
+                "charges",
+                "upcoming_events",
+                "payment_reconciliation"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/availability/rooms": {
+      "get": {
+        "operationId": "availableRooms",
+        "summary": "Find available rooms for a stay",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "checkIn",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "checkOut",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/availability/events": {
+      "get": {
+        "operationId": "availableEvents",
+        "summary": "Find available event spaces",
+        "tags": [
+          "Read models"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "startsAt",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          },
+          {
+            "name": "endsAt",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped result. IDs and exact money are strings; lists include pagination metadata."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Create an eight-hour opaque session",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bearer token, expiration, and authenticated user"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "me",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current active staff account and hotel roles"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session revoked"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          }
+        }
+      }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "healthlive",
+        "tags": [
+          "Health"
+        ],
+        "responses": {
+          "200": {
+            "description": "Healthy"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "healthready",
+        "tags": [
+          "Health"
+        ],
+        "responses": {
+          "200": {
+            "description": "Healthy"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/register": {
+      "post": {
+        "operationId": "portal_post_register",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Create a separate guest account and eight-hour session",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/login": {
+      "post": {
+        "operationId": "portal_post_login",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Sign in to a guest account",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/me": {
+      "get": {
+        "operationId": "portal_get_me",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Read the current guest profile",
+        "security": [
+          {
+            "customerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/logout": {
+      "post": {
+        "operationId": "portal_post_logout",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Revoke the guest session",
+        "security": [
+          {
+            "customerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/hotels": {
+      "get": {
+        "operationId": "portal_get_hotels",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Browse active properties and indicative rates",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/portal/availability": {
+      "get": {
+        "operationId": "portal_get_availability",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Find available room categories",
+        "security": [
+          {
+            "customerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "checkIn",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "checkOut",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "occupants",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/portal/bookings": {
+      "get": {
+        "operationId": "portal_get_bookings",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "List only the signed-in guest’s stays",
+        "security": [
+          {
+            "customerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "portal_post_bookings",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Atomically reserve one room with a new folio",
+        "security": [
+          {
+            "customerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse this key and the same payload after a failed response. Scoped to the authenticated customer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "hotelId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "roomTypeId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "checkIn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "checkOut": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "occupants": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "hotelId",
+                  "roomTypeId",
+                  "checkIn",
+                  "checkOut",
+                  "occupants"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/bookings/{id}": {
+      "get": {
+        "operationId": "portal_get_bookings_id",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "View an owned stay and its bill",
+        "security": [
+          {
+            "customerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/portal/bookings/{id}/cancel": {
+      "post": {
+        "operationId": "portal_post_bookings_id_cancel",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Cancel an owned future stay under the property policy",
+        "security": [
+          {
+            "customerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Reuse this key and the same payload after a failed response. Scoped to the authenticated customer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/corporate/activate": {
+      "post": {
+        "operationId": "portal_post_corporate_activate",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Activate a staff-approved corporate account using a single-use 48-hour invitation",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Customer-scoped result. IDs and exact money are decimal strings."
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "code",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/corporate-accounts": {
+      "get": {
+        "operationId": "corporateAccounts",
+        "tags": [
+          "Corporate access"
+        ],
+        "summary": "List corporate accounts approved by this property",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Property-scoped corporate access result; authorization requires the property admin role"
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCorporateAccount",
+        "tags": [
+          "Corporate access"
+        ],
+        "summary": "Create a corporate billing account with recorded administrator verification",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Idempotent enrollment scoped to staff and property"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "company": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "contact": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "phone": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "taxIdentifier": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "verificationReference": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000
+                  },
+                  "verified": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "company",
+                  "contact",
+                  "email",
+                  "verificationReference",
+                  "verified"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Property-scoped corporate access result; authorization requires the property admin role"
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/corporate-accounts/{id}/invitation": {
+      "post": {
+        "operationId": "inviteCorporateRepresentative",
+        "tags": [
+          "Corporate access"
+        ],
+        "summary": "Issue a new 48-hour code; atomically revoke the previous unused invitation",
+        "description": "Returns activationCode once. Only its hash is stored. A retry issues a replacement code. No email is sent.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Property-scoped corporate access result; authorization requires the property admin role"
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    },
+    "/api/v1/hotels/{hotelId}/corporate-accounts/{id}/access": {
+      "post": {
+        "operationId": "setCorporateAccess",
+        "tags": [
+          "Corporate access"
+        ],
+        "summary": "Suspend or resume corporate portal access with an audit reason",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "description": "Idempotent access change scoped to staff and property"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "enabled",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Property-scoped corporate access result; authorization requires the property admin role"
+          },
+          "400": {
+            "description": "Invalid input or missing retry key"
+          },
+          "401": {
+            "description": "Missing, expired, or revoked session"
+          },
+          "403": {
+            "description": "Insufficient hotel/role access"
+          },
+          "404": {
+            "description": "Resource not in this hotel"
+          },
+          "409": {
+            "description": "Booking conflict, duplicate record, or changed idempotency payload"
+          },
+          "422": {
+            "description": "Business rule prevents this operation"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Temporary database contention or unavailability; retry with the same key"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "customerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Separate opaque guest token from /portal/login or /portal/register"
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Opaque token returned by /auth/login"
+      }
+    }
+  }
+}

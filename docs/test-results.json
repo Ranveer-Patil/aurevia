@@ -1,0 +1,402 @@
+{
+  "executed_at_utc": "2026-09-27T11:31:27.448496+00:00",
+  "database": "aurevia_release_sql_test",
+  "postgresql": "PostgreSQL 17.11 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+  "results": [
+    {
+      "test": "Seed contains expected inventory",
+      "status": "passed"
+    },
+    {
+      "test": "Demo inventory starts reconciled",
+      "status": "passed"
+    },
+    {
+      "test": "Application cannot write raw tables",
+      "status": "passed"
+    },
+    {
+      "test": "Application cannot read all hotel records",
+      "status": "passed"
+    },
+    {
+      "test": "Application cannot call internal money helper",
+      "status": "passed"
+    },
+    {
+      "test": "Hotel access is checked",
+      "status": "passed"
+    },
+    {
+      "test": "Inventory staff cannot take payments",
+      "status": "passed"
+    },
+    {
+      "test": "Idempotent folio creation",
+      "status": "passed"
+    },
+    {
+      "test": "Changed idempotency payload rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Two nights charged at snapshotted room rate",
+      "status": "passed"
+    },
+    {
+      "test": "Overlapping room booking rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Cross-hotel room rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Zero-length stay rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Null date rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Room overcapacity rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Duplicate rooms rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Adjacent stays are allowed",
+      "status": "passed"
+    },
+    {
+      "test": "Multi-room failure rolls back earlier allocations",
+      "status": "passed"
+    },
+    {
+      "test": "Failed booking leaves no partial rows",
+      "status": "passed"
+    },
+    {
+      "test": "Availability query excludes booked room",
+      "status": "passed"
+    },
+    {
+      "test": "Catalog price change preserves old charges",
+      "status": "passed"
+    },
+    {
+      "test": "Upgrade preserves old period and new room",
+      "status": "passed"
+    },
+    {
+      "test": "Room downgrade rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Upgrade premium is added once",
+      "status": "passed"
+    },
+    {
+      "test": "Stay and event consolidate in one folio",
+      "status": "passed"
+    },
+    {
+      "test": "Event overlap rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Event capacity enforced",
+      "status": "passed"
+    },
+    {
+      "test": "Event supports multiple catering selections",
+      "status": "passed"
+    },
+    {
+      "test": "Catering outside event rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Cross-hotel catering rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Premature invoice rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Sale reduces stock",
+      "status": "passed"
+    },
+    {
+      "test": "Multi-item oversell rolls back entire order",
+      "status": "passed"
+    },
+    {
+      "test": "Failed order restores earlier stock update",
+      "status": "passed"
+    },
+    {
+      "test": "Negative order quantity rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Return replenishes stock",
+      "status": "passed"
+    },
+    {
+      "test": "Double return rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Stock ledger still reconciles",
+      "status": "passed"
+    },
+    {
+      "test": "Service cannot be consumed before check-in",
+      "status": "passed"
+    },
+    {
+      "test": "Guest registration respects occupancy",
+      "status": "passed"
+    },
+    {
+      "test": "Repeated service usage preserves separate records",
+      "status": "passed"
+    },
+    {
+      "test": "Package allowance charged only once",
+      "status": "passed"
+    },
+    {
+      "test": "Package terms retain original snapshot",
+      "status": "passed"
+    },
+    {
+      "test": "Wrong package duration rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Checked-in stay cannot use pre-arrival cancellation",
+      "status": "passed"
+    },
+    {
+      "test": "Early checkout outside chosen scope rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Deposit works before final invoice",
+      "status": "passed"
+    },
+    {
+      "test": "Payment retry creates no duplicate",
+      "status": "passed"
+    },
+    {
+      "test": "External payment reference is unique",
+      "status": "passed"
+    },
+    {
+      "test": "Nonfinite payment rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Sub-cent payment rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Cancellation keeps 10 percent fee and releases room",
+      "status": "passed"
+    },
+    {
+      "test": "Refund cannot exceed folio credit",
+      "status": "passed"
+    },
+    {
+      "test": "Partial refunds reconcile to fee",
+      "status": "passed"
+    },
+    {
+      "test": "Invoice snapshots customer identity",
+      "status": "passed"
+    },
+    {
+      "test": "Closed folio rejects new payments",
+      "status": "passed"
+    },
+    {
+      "test": "Financial records cannot be overwritten",
+      "status": "passed"
+    },
+    {
+      "test": "Maintenance blocks room sales",
+      "status": "passed"
+    },
+    {
+      "test": "Released maintenance restores availability",
+      "status": "passed"
+    },
+    {
+      "test": "Inactive room cannot be newly booked",
+      "status": "passed"
+    },
+    {
+      "test": "Deactivation retains booking history",
+      "status": "passed"
+    },
+    {
+      "test": "Admin can add catalog entries without DDL",
+      "status": "passed"
+    },
+    {
+      "test": "Admin can change price and deactivate",
+      "status": "passed"
+    },
+    {
+      "test": "Front desk cannot alter catalog prices",
+      "status": "passed"
+    },
+    {
+      "test": "Catalog cross-hotel update rejected",
+      "status": "passed"
+    },
+    {
+      "test": "Catalog identifiers cannot be injected",
+      "status": "passed"
+    },
+    {
+      "test": "Catalog cannot mutate ownership",
+      "status": "passed"
+    },
+    {
+      "test": "Used room cannot silently change type",
+      "status": "passed"
+    },
+    {
+      "test": "Used room category capacity cannot change",
+      "status": "passed"
+    },
+    {
+      "test": "New product and stock onboarding reconcile",
+      "status": "passed"
+    },
+    {
+      "test": "Package edits do not change sold allowances",
+      "status": "passed"
+    },
+    {
+      "test": "Corporate customer creation respects subtype",
+      "status": "passed"
+    },
+    {
+      "test": "Corporate customer needs company name",
+      "status": "passed"
+    },
+    {
+      "test": "Staying guests remain distinct from customers",
+      "status": "passed"
+    },
+    {
+      "test": "Read operation enforces hotel access",
+      "status": "passed"
+    },
+    {
+      "test": "Inactive staff cannot reuse an authorized operation",
+      "status": "passed"
+    },
+    {
+      "test": "Conflicting upgrade rolls back",
+      "status": "passed"
+    },
+    {
+      "test": "Failed upgrade preserves original room and charges",
+      "status": "passed"
+    },
+    {
+      "test": "Explicit caller rollback removes transaction and request key",
+      "status": "passed"
+    },
+    {
+      "test": "Event cancellation reverses space and catering with fee",
+      "status": "passed"
+    },
+    {
+      "test": "Event cancellation releases time slot",
+      "status": "passed"
+    },
+    {
+      "test": "Checkout completes a checked-in stay at departure",
+      "status": "passed"
+    },
+    {
+      "test": "Invoice includes rounded tax",
+      "status": "passed"
+    },
+    {
+      "test": "Unpaid folio cannot close",
+      "status": "passed"
+    },
+    {
+      "test": "Completed stay can invoice, settle, and close",
+      "status": "passed"
+    },
+    {
+      "test": "Ended event can complete",
+      "status": "passed"
+    },
+    {
+      "test": "Completed booking cannot accept more orders",
+      "status": "passed"
+    },
+    {
+      "test": "Concurrent room overlap: exactly one booking succeeds",
+      "status": "passed",
+      "second_session_wait_seconds": 1.208
+    },
+    {
+      "test": "Concurrent event overlap: exactly one event succeeds",
+      "status": "passed",
+      "second_session_wait_seconds": 1.205
+    },
+    {
+      "test": "Concurrent last-unit sale: stock never goes negative",
+      "status": "passed",
+      "second_session_wait_seconds": 1.205
+    },
+    {
+      "test": "Concurrent duplicate payment returns the same payment",
+      "status": "passed",
+      "second_session_wait_seconds": 1.204
+    },
+    {
+      "test": "Concurrent refunds cannot exceed payment or credit",
+      "status": "passed",
+      "second_session_wait_seconds": 1.208
+    },
+    {
+      "test": "Final inventory reconciliation",
+      "status": "passed"
+    },
+    {
+      "test": "No active room overlaps remain",
+      "status": "passed"
+    },
+    {
+      "test": "No active event overlaps remain",
+      "status": "passed"
+    },
+    {
+      "test": "Original payment refund limits hold",
+      "status": "passed"
+    },
+    {
+      "test": "All issued invoice totals reconcile",
+      "status": "passed"
+    }
+  ],
+  "passed": 97,
+  "failed": 0
+}

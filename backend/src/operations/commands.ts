@@ -1,0 +1,61 @@
+import { z } from 'zod';
+import { day, empty, id, instant, money, nullableText, positiveInt, positiveMoney, reason, shortText } from '../common/validation';
+
+type Body = Record<string, unknown>;
+export type Context = { actor: string; key: string; hotel: string; params: Record<string, string>; body: Body };
+export interface Command {
+  method: 'post' | 'patch'; route: string; summary: string; fn: string;
+  schema: z.ZodType; casts: string[]; args: (c: Context) => unknown[];
+  keyed?: boolean; returnsVoid?: boolean; scope?: { kind: string | ((c: Context) => string); id: (c: Context) => unknown };
+}
+const bookingScope = { kind: 'booking', id: (c: Context) => c.params.bookingId };
+const folioScope = { kind: 'folio', id: (c: Context) => c.params.folioId ?? c.body.folioId };
+const staySchema = z.strictObject({ folioId: id, roomIds: z.array(id).min(1).max(50).refine(v => new Set(v).size === v.length, 'Rooms must be distinct'),
+  checkIn: day, checkOut: day, occupantsPerRoom: positiveInt.optional().default(1), packageId: id.nullable().optional() })
+  .refine(v => v.checkOut > v.checkIn, { path: ['checkOut'], message: 'Departure must follow arrival' });
+const eventSchema = z.strictObject({ folioId: id, spaceId: id, name: shortText, startsAt: instant, endsAt: instant, attendees: positiveInt })
+  .refine(v => Date.parse(v.endsAt) > Date.parse(v.startsAt), { path: ['endsAt'], message: 'End must follow start' });
+const customerCommon = { name: shortText, email: z.email().max(254).nullable().optional(), phone: z.string().trim().max(30).nullable().optional() };
+export const catalogKinds = ['room_type','room','facility','service','accommodation_package','event_space','catering_package'] as const;
+export const catalogs = {
+  room_type: z.strictObject({ name: shortText, capacity: positiveInt, nightly_rate: money, upgrade_rank: z.number().int().min(0).max(1000), active: z.boolean().optional() }),
+  room: z.strictObject({ room_type_id: id, room_number: z.string().trim().min(1).max(20), active: z.boolean().optional() }),
+  facility: z.strictObject({ name: shortText, description: z.string().max(1000).nullable().optional(), active: z.boolean().optional() }),
+  service: z.strictObject({ name: shortText, unit_price: money, active: z.boolean().optional() }),
+  accommodation_package: z.strictObject({ room_type_id: id, name: shortText, nights: z.number().int().min(1).max(365), price: money, active: z.boolean().optional() }),
+  event_space: z.strictObject({ name: shortText, capacity: positiveInt, hourly_rate: money, active: z.boolean().optional() }),
+  catering_package: z.strictObject({ name: shortText, price_per_plate: money, active: z.boolean().optional() }),
+};
+
+export function patchCatalog(schema:z.ZodObject):z.ZodType {
+  return schema.partial().refine((value:Record<string,unknown>)=>Object.keys(value).length>0,'Provide at least one field');
+}
+
+export const commands: Record<string, Command> = {
+  openFolio: { method:'post',route:'folios',summary:'Open a customer billing account',fn:'open_folio',schema:z.strictObject({customerId:id}),casts:['bigint','text','bigint','bigint'],args:c=>[c.actor,c.key,c.hotel,c.body.customerId] },
+  reserveRooms: { method:'post',route:'reservations',summary:'Reserve physical rooms atomically',fn:'reserve_rooms',schema:staySchema,scope:folioScope,casts:['bigint','text','bigint','bigint[]','date','date','integer','bigint'],args:c=>[c.actor,c.key,c.body.folioId,c.body.roomIds,c.body.checkIn,c.body.checkOut,c.body.occupantsPerRoom,c.body.packageId??null] },
+  reserveEvent: { method:'post',route:'events',summary:'Reserve an event space',fn:'reserve_event',schema:eventSchema,scope:folioScope,casts:['bigint','text','bigint','bigint','text','timestamptz','timestamptz','integer'],args:c=>[c.actor,c.key,c.body.folioId,c.body.spaceId,c.body.name,c.body.startsAt,c.body.endsAt,c.body.attendees] },
+  cancelBooking: { method:'post',route:'bookings/:bookingId/cancellations',summary:'Cancel an eligible booking and post the fee',fn:'cancel_booking',schema:z.strictObject({reason}),scope:bookingScope,casts:['bigint','text','bigint','text'],args:c=>[c.actor,c.key,c.params.bookingId,c.body.reason] },
+  upgradeRoom: { method:'post',route:'allocations/:allocationId/upgrade',summary:'Upgrade a room for the remaining period',fn:'upgrade_room',schema:z.strictObject({targetRoomId:id,effectiveDate:day}),scope:{kind:'allocation',id:c=>c.params.allocationId},casts:['bigint','text','bigint','bigint','date'],args:c=>[c.actor,c.key,c.params.allocationId,c.body.targetRoomId,c.body.effectiveDate] },
+  catering: { method:'post',route:'bookings/:bookingId/catering',summary:'Add an event catering selection',fn:'add_catering',schema:z.strictObject({packageId:id,plates:positiveInt,servingTime:instant}),scope:bookingScope,casts:['bigint','text','bigint','bigint','integer','timestamptz'],args:c=>[c.actor,c.key,c.params.bookingId,c.body.packageId,c.body.plates,c.body.servingTime] },
+  service: { method:'post',route:'bookings/:bookingId/services',summary:'Record actual service usage',fn:'record_service',schema:z.strictObject({serviceId:id,quantity:positiveInt}),scope:bookingScope,casts:['bigint','text','bigint','bigint','integer'],args:c=>[c.actor,c.key,c.params.bookingId,c.body.serviceId,c.body.quantity] },
+  order: { method:'post',route:'bookings/:bookingId/orders',summary:'Sell products and reduce stock atomically',fn:'place_order',schema:z.strictObject({items:z.array(z.strictObject({productId:id,quantity:positiveInt})).min(1).max(100).refine(v=>new Set(v.map(x=>x.productId)).size===v.length,'Products must be distinct')}),scope:bookingScope,casts:['bigint','text','bigint','jsonb'],args:c=>[c.actor,c.key,c.params.bookingId,JSON.stringify((c.body.items as {productId:string;quantity:number}[]).map(x=>({product_id:x.productId,quantity:x.quantity})))] },
+  returnOrder: { method:'post',route:'orders/:orderId/return',summary:'Return a full product order',fn:'return_order',schema:empty,scope:{kind:'order',id:c=>c.params.orderId},casts:['bigint','text','bigint'],args:c=>[c.actor,c.key,c.params.orderId] },
+  payment: { method:'post',route:'folios/:folioId/payments',summary:'Record a successful payment receipt',fn:'record_payment',schema:z.strictObject({amount:positiveMoney,method:z.enum(['cash','card','bank']),reference:nullableText}).refine(v=>v.method==='cash'||!!v.reference,{path:['reference'],message:'Non-cash payments require a reference'}),scope:folioScope,casts:['bigint','text','bigint','numeric','text','text'],args:c=>[c.actor,c.key,c.params.folioId,c.body.amount,c.body.method,c.body.reference??null] },
+  refund: { method:'post',route:'payments/:paymentId/refunds',summary:'Record a refund bounded by payment and folio credit',fn:'refund_payment',schema:z.strictObject({amount:positiveMoney,reason}),scope:{kind:'payment',id:c=>c.params.paymentId},casts:['bigint','text','bigint','numeric','text'],args:c=>[c.actor,c.key,c.params.paymentId,c.body.amount,c.body.reason] },
+  registerGuest: { method:'post',route:'bookings/:bookingId/guests',summary:'Register a staying guest',fn:'register_guest',schema:z.strictObject({guestId:id}),scope:bookingScope,keyed:false,returnsVoid:true,casts:['bigint','bigint','bigint'],args:c=>[c.actor,c.params.bookingId,c.body.guestId] },
+  checkIn: { method:'post',route:'bookings/:bookingId/check-in',summary:'Check in a stay on arrival day',fn:'check_in',schema:empty,scope:bookingScope,keyed:false,returnsVoid:true,casts:['bigint','bigint'],args:c=>[c.actor,c.params.bookingId] },
+  complete: { method:'post',route:'bookings/:bookingId/complete',summary:'Complete a stay or ended event',fn:'complete_booking',schema:empty,scope:bookingScope,keyed:false,returnsVoid:true,casts:['bigint','bigint'],args:c=>[c.actor,c.params.bookingId] },
+  invoice: { method:'post',route:'folios/:folioId/invoice',summary:'Issue the final immutable invoice',fn:'issue_invoice',schema:empty,scope:folioScope,keyed:false,casts:['bigint','bigint'],args:c=>[c.actor,c.params.folioId] },
+  closeFolio: { method:'post',route:'folios/:folioId/close',summary:'Close a fully settled invoiced account',fn:'close_folio',schema:empty,scope:folioScope,keyed:false,returnsVoid:true,casts:['bigint','bigint'],args:c=>[c.actor,c.params.folioId] },
+  createCustomer: { method:'post',route:'customers',summary:'Create an individual or corporate customer',fn:'create_customer',schema:z.discriminatedUnion('type',[z.strictObject({...customerCommon,type:z.literal('individual')}),z.strictObject({...customerCommon,type:z.literal('corporate'),company:shortText,taxIdentifier:nullableText})]),casts:['bigint','text','bigint','text','text','text','text','text','text'],args:c=>[c.actor,c.key,c.hotel,c.body.type,c.body.name,c.body.email??null,c.body.phone??null,c.body.company??null,c.body.taxIdentifier??null] },
+  createGuest: { method:'post',route:'guests',summary:'Create a human guest record',fn:'create_guest',schema:z.strictObject(customerCommon),casts:['bigint','text','bigint','text','text','text'],args:c=>[c.actor,c.key,c.hotel,c.body.name,c.body.email??null,c.body.phone??null] },
+  createProduct: { method:'post',route:'products',summary:'Create a shared product identity',fn:'create_product',schema:z.strictObject({name:shortText}),casts:['bigint','text','bigint','text'],args:c=>[c.actor,c.key,c.hotel,c.body.name] },
+  configureInventory: { method:'post',route:'inventory/:productId/configuration',summary:'Configure a hotel product offering',fn:'configure_inventory',schema:z.strictObject({unitPrice:money,reorderLevel:z.number().int().min(0).max(1000000),active:z.boolean().optional().default(true)}),casts:['bigint','text','bigint','bigint','numeric','integer','boolean'],args:c=>[c.actor,c.key,c.hotel,c.params.productId,c.body.unitPrice,c.body.reorderLevel,c.body.active] },
+  adjustStock: { method:'post',route:'inventory/:productId/adjustments',summary:'Restock or adjust hotel inventory',fn:'adjust_stock',schema:z.strictObject({delta:z.number().int().min(-1000000).max(1000000).refine(v=>v!==0,'Delta must not be zero'),reason:z.enum(['restock','adjustment']).optional().default('restock')}).refine(v=>v.reason!=='restock'||v.delta>0,{path:['delta'],message:'Restock quantity must be positive'}),casts:['bigint','text','bigint','bigint','integer','text'],args:c=>[c.actor,c.key,c.hotel,c.params.productId,c.body.delta,c.body.reason] },
+  createCatalog: { method:'post',route:'catalog/:kind',summary:'Create a hotel catalog record',fn:'save_catalog',schema:z.union(Object.values(catalogs)),casts:['bigint','text','bigint','text','bigint','jsonb'],args:c=>[c.actor,c.key,c.hotel,c.params.kind,null,JSON.stringify(c.body)] },
+  updateCatalog: { method:'patch',route:'catalog/:kind/:id',summary:'Update allowed fields or deactivate a catalog record',fn:'save_catalog',schema:z.union(Object.values(catalogs).map(s=>patchCatalog(s)) as [z.ZodType,z.ZodType,...z.ZodType[]]),casts:['bigint','text','bigint','text','bigint','jsonb'],args:c=>[c.actor,c.key,c.hotel,c.params.kind,c.params.id,JSON.stringify(c.body)] },
+  packageService: { method:'post',route:'packages/:packageId/services',summary:'Set or remove a catalog package allowance',fn:'set_package_service',schema:z.strictObject({serviceId:id,quantity:z.number().int().min(0).max(1000000)}),casts:['bigint','text','bigint','bigint','bigint','integer'],args:c=>[c.actor,c.key,c.hotel,c.params.packageId,c.body.serviceId,c.body.quantity] },
+  block: { method:'post',route:'maintenance',summary:'Block a room or event space for maintenance',fn:'block_resource',schema:z.strictObject({kind:z.enum(['room','event']),resourceId:id,startsAt:instant,endsAt:instant,note:reason}).refine(v=>Date.parse(v.endsAt)>Date.parse(v.startsAt),{path:['endsAt'],message:'End must follow start'}),casts:['bigint','text','bigint','text','bigint','timestamptz','timestamptz','text'],args:c=>[c.actor,c.key,c.hotel,c.body.kind,c.body.resourceId,c.body.startsAt,c.body.endsAt,c.body.note] },
+  releaseBlock: { method:'post',route:'maintenance/:kind/:id/release',summary:'Release a maintenance block',fn:'release_block',schema:empty,keyed:false,returnsVoid:true,scope:{kind:c=>c.params.kind+'_block',id:c=>c.params.id},casts:['bigint','text','bigint'],args:c=>[c.actor,c.params.kind,c.params.id] },
+};

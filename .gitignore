@@ -1,0 +1,15 @@
+.local/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+__pycache__/
+.DS_Store
+playwright-report/
+test-results/
+.vercel/
+supabase/.temp/
+*.pem
+*.key
+*.pgpass

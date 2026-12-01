@@ -1,0 +1,49 @@
+{
+  "executedAt": "2026-09-27T11:33:28.134Z",
+  "results": [
+    {
+      "test": "startup rejects table grant",
+      "status": "passed"
+    },
+    {
+      "test": "startup rejects column grant",
+      "status": "passed"
+    },
+    {
+      "test": "startup rejects private helper",
+      "status": "passed"
+    },
+    {
+      "test": "startup rejects ordinary table owner",
+      "status": "passed"
+    },
+    {
+      "test": "unknown well-formed token",
+      "status": "passed"
+    },
+    {
+      "test": "active session",
+      "status": "passed"
+    },
+    {
+      "test": "disabled account session",
+      "status": "passed"
+    },
+    {
+      "test": "disabled staff session",
+      "status": "passed"
+    },
+    {
+      "test": "expired session",
+      "status": "passed"
+    },
+    {
+      "test": "runtime password table denied",
+      "status": "passed"
+    },
+    {
+      "test": "hotel_app auth function denied",
+      "status": "passed"
+    }
+  ]
+}
